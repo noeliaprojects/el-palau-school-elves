@@ -2,19 +2,21 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>El Palau School Elves</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#2f9e5b">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Palau Elves">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
+  @font-face{font-family:"Nunito";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/nunito-latin-500-normal.woff2) format("woff2")}
+  @font-face{font-family:"Nunito";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/nunito-latin-700-normal.woff2) format("woff2")}
+  @font-face{font-family:"Nunito";font-style:normal;font-weight:800;font-display:swap;src:url(fonts/nunito-latin-800-normal.woff2) format("woff2")}
+  @font-face{font-family:"Bricolage Grotesque";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/bricolage-grotesque-latin-500-normal.woff2) format("woff2")}
+  @font-face{font-family:"Bricolage Grotesque";font-style:normal;font-weight:800;font-display:swap;src:url(fonts/bricolage-grotesque-latin-800-normal.woff2) format("woff2")}
   :root{
     --night:#141b3a; --night2:#0b1027; --elf:#2f9e5b; --elf2:#1f7342; --red:#d8392f; --red2:#a5241c;
     --snow:#fbf7ee; --gold:#f2b632; --ink:#1d2a4d; --wood:#8a5530; --wood2:#6b3f20;
@@ -269,6 +271,20 @@
   .key.ok{background:#bfe6cc;color:var(--elf2)}
   .key.bad{background:#f6c3be;color:#a5241c;opacity:.65}
   .key:disabled{cursor:default}
+
+  .privlink{margin-top:10px;border:0;background:#fff;border-radius:999px;padding:9px 14px;font:800 13px/1 "Nunito",sans-serif;color:var(--ink);
+    box-shadow:0 3px 0 #e4ddca;cursor:pointer}
+  .privcard{text-align:left}
+  .privcard h2{text-transform:none;color:var(--ink);font-size:clamp(22px,6vw,28px);margin:8px 0 4px}
+  .privcard h3{font:800 15px/1.2 "Nunito",sans-serif;color:var(--elf2);margin:16px 0 4px}
+  .privcard p,.privcard li{font-size:14.5px;line-height:1.45;margin:0 0 6px}
+  .privcard ul{margin:0 0 6px;padding-left:20px}
+  .privcard a{color:#2a4596;font-weight:700}
+  .privcard .gbtn{margin:10px 0 12px;max-width:none;font-size:15px}
+  .gbtn.red{background:var(--red);box-shadow:0 4px 0 var(--red2)}
+  .qtimer{height:10px;max-width:380px;margin:-6px auto 14px;background:#e4ddca;border-radius:99px;overflow:hidden}
+  .qtimer i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--red),var(--gold),var(--elf))}
+  .opts.pics.six{grid-template-columns:repeat(3,minmax(0,1fr));max-width:420px}
 </style>
 </head>
 <body>
@@ -289,7 +305,7 @@
   </header>
   <div class="band"></div>
   <div class="grid" id="grid"></div>
-  <footer>El Palau School · Christmas 2026</footer>
+  <footer>El Palau School · Christmas 2026<br><button class="privlink" id="privBtn">🍪 Privacy &amp; cookies</button></footer>
 </main>
 
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
@@ -312,6 +328,30 @@
       <div><b>IPHONE / IPAD</b>Open this page in Safari. Tap the share button and then "Add to Home Screen".</div>
     </div>
     <p class="appnote">The app updates by itself every time you open it.</p>
+  </div>
+</div>
+
+<div class="modal" id="privModal" role="dialog" aria-modal="true" aria-labelledby="privTitle">
+  <div class="card privcard" lang="es">
+    <button class="close" id="privClose" aria-label="Cerrar">×</button>
+    <h2 id="privTitle">Privacidad y cookies</h2>
+    <h3>Cookies</h3>
+    <p>Esta web no usa cookies.</p>
+    <h3>Datos personales</h3>
+    <p>No pedimos nombre, correo, fotos ni ningún otro dato personal. No hay registro ni cuentas de usuario.</p>
+    <h3>Qué se guarda en tu dispositivo</h3>
+    <p>Para recordar el progreso, el navegador guarda en este dispositivo:</p>
+    <ul><li>las puertas del calendario que ya se han abierto</li><li>las monedas</li><li>los elfos conseguidos y el elfo elegido</li></ul>
+    <p>Esta información se queda en el dispositivo y no se envía a ningún sitio. Ni la academia ni nadie más puede verla.</p>
+    <p>Si se instala como app, el dispositivo guarda también una copia de la web para que cargue más rápido y funcione sin conexión.</p>
+    <h3>Publicidad y seguimiento</h3>
+    <p>No hay anuncios ni estadísticas de visitas, y la web no usa servicios de otras empresas aparte del alojamiento. Todo, también las letras y los dibujos, se carga desde la propia web.</p>
+    <h3>Alojamiento</h3>
+    <p>La web está alojada en GitHub Pages, de GitHub, Inc. Como en cualquier web, GitHub registra la dirección IP de los visitantes por motivos de seguridad. Puedes leer su <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">declaración de privacidad</a>.</p>
+    <h3>Borrar los datos</h3>
+    <p>Puedes borrar todo lo guardado en este dispositivo con este botón o borrando los datos del navegador.</p>
+    <button class="gbtn red" id="wipeBtn">Borrar mis datos de este dispositivo</button>
+    <p class="appnote">Si tienes cualquier duda, pregunta en El Palau School.</p>
   </div>
 </div>
 
@@ -700,6 +740,19 @@
       navigator.serviceWorker.register("sw.js", {updateViaCache:"none"}).then(r=>r.update()).catch(()=>{});
     });
   }
+
+  const privModal = document.getElementById("privModal");
+  const wipeBtn = document.getElementById("wipeBtn");
+  document.getElementById("privBtn").addEventListener("click", ()=>{ wipeBtn.textContent = "Borrar mis datos de este dispositivo"; wipeBtn.dataset.sure = ""; privModal.classList.add("show"); });
+  document.getElementById("privClose").onclick = ()=> privModal.classList.remove("show");
+  privModal.addEventListener("click", e=>{ if (e.target === privModal) privModal.classList.remove("show"); });
+  wipeBtn.addEventListener("click", ()=>{
+    if (!wipeBtn.dataset.sure){ wipeBtn.dataset.sure = "1"; wipeBtn.textContent = "¿Seguro? Pulsa otra vez para borrarlo todo"; return; }
+    try{ Object.keys(localStorage).filter(k=>k.startsWith("palau-elves-")).forEach(k=>localStorage.removeItem(k)); }catch(e){}
+    const after = ()=> location.reload();
+    if (window.caches) caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith("palau-elves")).map(k=>caches.delete(k)))).then(after, after);
+    else after();
+  });
 
   window.ELVES = { ICONS, WORDS, svg, confetti };
 })();

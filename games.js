@@ -48,7 +48,7 @@
   const body = document.getElementById("gBody");
   const title = document.getElementById("gTitle");
   const back = document.getElementById("gBack");
-  let backTo = null;
+  let backTo = null, playToken = 0;
 
   function openOv(fn){ ov.classList.add("show"); document.body.style.overflow = "hidden"; fn(); }
   document.getElementById("gamesBtn").addEventListener("click", ()=>openOv(menu));
@@ -59,6 +59,7 @@
   document.addEventListener("keydown", e=>{ if (e.key === "Escape" && ov.classList.contains("show")) close(); });
   function close(){ cheerEl.classList.remove("show"); ov.classList.remove("show"); body.innerHTML = ""; document.body.style.overflow = ""; }
   function screen(t, prev){
+    playToken++;
     title.textContent = t;
     backTo = prev;
     back.style.visibility = prev ? "visible" : "hidden";
@@ -77,11 +78,11 @@
   }
 
   const GAMES = [
-    { name:"WORD SEARCH",    ic:11, fn:wordSearch, lv:["3 SHORT WORDS","6 WORDS + DIAGONAL","8 WORDS + BACKWARDS"] },
-    { name:"MEMORY",         ic:25, fn:memory,     lv:["4 PAIRS OF PICTURES","6 PAIRS: PICTURE + WORD","8 PAIRS: PICTURE + WORD"] },
-    { name:"MIXED-UP WORDS", ic:9,  fn:scramble,   lv:["SHORT WORDS + FIRST LETTER","LONGER WORDS","ALL THE WORDS"] },
-    { name:"WHAT IS IT?",    ic:1,  fn:quiz,       lv:["3 ANSWERS","4 ANSWERS","READ THE WORD, FIND THE PICTURE"] },
-    { name:"HANGMAN",        ic:2,  fn:hangman,    lv:["SHORT WORDS + PICTURE","LONGER WORDS + PICTURE","NO PICTURE!"] }
+    { name:"WORD SEARCH",    ic:11, fn:wordSearch, lv:["3 SHORT WORDS","6 WORDS + DIAGONAL","10 WORDS, ALL DIRECTIONS, ONLY PICTURES"] },
+    { name:"MEMORY",         ic:25, fn:memory,     lv:["4 PAIRS OF PICTURES","6 PAIRS: PICTURE + WORD","10 PAIRS: PICTURE + WORD"] },
+    { name:"MIXED-UP WORDS", ic:9,  fn:scramble,   lv:["SHORT WORDS + FIRST LETTER","LONGER WORDS","LONG WORDS, NO PICTURE, EXTRA LETTERS"] },
+    { name:"WHAT IS IT?",    ic:1,  fn:quiz,       lv:["3 ANSWERS","4 ANSWERS","READ THE WORD, 6 PICTURES, BEAT THE CLOCK"] },
+    { name:"HANGMAN",        ic:2,  fn:hangman,    lv:["SHORT WORDS + PICTURE","LONGER WORDS + PICTURE","LONG WORDS, NO PICTURE, 5 TRIES"] }
   ];
 
   function menu(){
@@ -116,7 +117,8 @@
 
   function play(g, lv){
     screen(g.name + " · " + LEVELS[lv].name, ()=>levels(g));
-    g.fn(lv, (msg, d, coins)=> win(g, lv, msg, d, coins));
+    const token = playToken;
+    g.fn(lv, (msg, d, coins)=>{ if (token === playToken && ov.classList.contains("show")) win(g, lv, msg, d, coins); });
   }
 
   function win(g, lv, msg, d, coins){
@@ -177,7 +179,7 @@
   }
 
   function wordSearch(lv, done){
-    const N = [6,10,12][lv], want = [3,6,8][lv];
+    const N = [6,10,12][lv], want = [3,6,10][lv];
     const dirs = [[[0,1],[1,0]], [[0,1],[1,0],[1,1]], [[0,1],[1,0],[1,1],[0,-1],[-1,0],[-1,-1],[1,-1],[-1,1]]][lv];
     const grid = Array.from({length:N}, ()=>Array(N).fill(""));
     const placed = [];
@@ -201,7 +203,7 @@
     const AB = "ABCDEFGHIJKLMNOPRSTUVWY";
     for (let r=0;r<N;r++) for (let c=0;c<N;c++) if (!grid[r][c]) grid[r][c] = AB[Math.random()*AB.length|0];
 
-    body.insertAdjacentHTML("beforeend", '<p class="ginfo">TAP THE FIRST LETTER, THEN THE LAST LETTER</p><div class="ws" style="grid-template-columns:repeat('+N+',1fr)"></div><div class="wlist"></div>');
+    body.insertAdjacentHTML("beforeend", '<p class="ginfo">' + (lv === 2 ? "FIND THE WORDS FOR THESE PICTURES. TAP THE FIRST LETTER, THEN THE LAST LETTER" : "TAP THE FIRST LETTER, THEN THE LAST LETTER") + '</p><div class="ws" style="grid-template-columns:repeat('+N+',1fr)"></div><div class="wlist"></div>');
     const ws = body.querySelector(".ws"), list = body.querySelector(".wlist");
     const cellEls = [];
     grid.flat().forEach((ch,i)=>{
@@ -214,7 +216,7 @@
     placed.forEach(p=>{
       const el = document.createElement("div");
       el.className = "wi";
-      el.innerHTML = icon(p.d) + '<span>' + p.word + '</span>';
+      el.innerHTML = icon(p.d) + '<span>' + (lv === 2 ? "? ? ?" : p.word) + '</span>';
       p.el = el; list.appendChild(el);
     });
     let first = null;
@@ -228,6 +230,7 @@
       if (p){
         p.found = true;
         p.el.classList.add("found");
+        p.el.querySelector("span").textContent = p.word;
         p.cells.forEach(c=>cellEls[c].classList.add("ok"));
         if (placed.every(x=>x.found)) setTimeout(()=>done("YOU FOUND ALL THE WORDS!", 11), 900);
         else cheer();
@@ -236,7 +239,7 @@
   }
 
   function memory(lv, done){
-    const items = pick([4,6,8][lv]);
+    const items = pick([4,6,10][lv]);
     const cards = shuffle(items.flatMap(it=>[{d:it.d, pic:true}, lv === 0 ? {d:it.d, pic:true} : {d:it.d, word:it.word}]));
     body.insertAdjacentHTML("beforeend", '<p class="ginfo">' + (lv === 0 ? "FIND THE PAIRS" : "FIND EACH PICTURE AND ITS WORD") + '</p><div class="mem"></div><div class="gprog"></div>');
     const g = body.querySelector(".mem"), prog = body.querySelector(".gprog");
@@ -265,15 +268,15 @@
   }
 
   function scramble(lv, done){
-    const filt = [it=>!it.word.includes(" ") && letters(it.word).length <= 6, it=>letters(it.word).length <= 9, null][lv];
+    const filt = [it=>!it.word.includes(" ") && letters(it.word).length <= 6, it=>letters(it.word).length <= 9, it=>letters(it.word).length >= 7][lv];
     const rounds = pick(5, filt);
     let r = 0;
-    body.insertAdjacentHTML("beforeend", '<p class="ginfo">LOOK AT THE PICTURE AND PUT THE LETTERS IN ORDER</p><div class="scpic"></div><div class="slots"></div><div class="tiles"></div><div class="gprog"></div>');
+    body.insertAdjacentHTML("beforeend", '<p class="ginfo">' + (lv === 2 ? "PUT THE LETTERS IN ORDER. TWO LETTERS ARE NOT IN THE WORD!" : "LOOK AT THE PICTURE AND PUT THE LETTERS IN ORDER") + '</p><div class="scpic"></div><div class="slots"></div><div class="tiles"></div><div class="gprog"></div>');
     const pic = body.querySelector(".scpic"), slots = body.querySelector(".slots"), tiles = body.querySelector(".tiles"), prog = body.querySelector(".gprog");
     function round(){
       const it = rounds[r];
       const target = letters(it.word);
-      pic.innerHTML = icon(it.d);
+      pic.innerHTML = lv === 2 ? '<span class="hmq">?</span>' : icon(it.d);
       prog.textContent = (r+1) + " / " + rounds.length;
       slots.innerHTML = ""; tiles.innerHTML = "";
       const slotEls = [];
@@ -287,6 +290,10 @@
         filled[0] = { textContent: target[0], fixed:true };
         slotEls[0].textContent = target[0]; slotEls[0].classList.add("fixed");
         pool = pool.slice(1);
+      }
+      if (lv === 2){
+        const others = "ABCDEFGHIKLMNOPRSTUWY".split("").filter(ch=>!target.includes(ch));
+        pool = pool.concat(shuffle(others).slice(0, 2));
       }
       let mix;
       do { mix = shuffle(pool); } while (pool.length > 2 && mix.join("") === pool.join(""));
@@ -308,6 +315,7 @@
         if (filled.includes(null)) return;
         if (filled.map(t=>t.textContent).join("") === target){
           slotEls.forEach(s=>s.classList.add("ok"));
+          if (lv === 2) pic.innerHTML = icon(it.d);
           if (r < rounds.length - 1) cheer();
           setTimeout(()=>{ r++; r < rounds.length ? round() : done("AMAZING!", 9); }, 1100);
         } else {
@@ -329,13 +337,17 @@
     const total = 8;
     const queue = pick(total);
     const missed = new Set();
-    const nOpts = [3,4,4][lv];
+    const nOpts = [3,4,6][lv];
+    const timed = lv === 2, SECONDS = 7;
     const reverse = lv === 2;
     let score = 0, right = 0;
     body.insertAdjacentHTML("beforeend",
       '<p class="ginfo">' + (reverse ? "READ THE WORD AND FIND THE PICTURE" : "WHAT IS IT? CHOOSE THE WORD") + '</p>' +
       (reverse ? '<div class="qword"></div>' : '<div class="scpic"></div>') +
-      '<div class="opts' + (reverse ? ' pics' : '') + '"></div><div class="gprog"></div>');
+      (timed ? '<div class="qtimer"><i></i></div>' : '') +
+      '<div class="opts' + (reverse ? ' pics' : '') + (nOpts === 6 ? ' six' : '') + '"></div><div class="gprog"></div>');
+    const bar = body.querySelector(".qtimer i");
+    let clock = null;
     const pic = body.querySelector(reverse ? ".qword" : ".scpic"), opts = body.querySelector(".opts"), prog = body.querySelector(".gprog");
     function round(){
       const it = queue[0];
@@ -343,31 +355,44 @@
       prog.textContent = right + " / " + total + (missed.size ? "  ·  TRY AGAIN: " + queue.filter(x=>missed.has(x.d)).length : "");
       opts.innerHTML = "";
       let answered = false;
+      clearTimeout(clock);
+      if (timed){
+        bar.style.transition = "none"; bar.style.width = "100%";
+        void bar.offsetWidth;
+        bar.style.transition = "width " + SECONDS + "s linear"; bar.style.width = "0%";
+        clock = setTimeout(()=>{ if (!answered && opts.isConnected) answer(null); }, SECONDS * 1000);
+      }
       const choices = shuffle([it, ...pick(nOpts-1, x=>x.d !== it.d)]);
       const btns = choices.map(o=>{
         const b = document.createElement("button");
         b.className = "opt";
         if (reverse){ b.innerHTML = icon(o.d); b.setAttribute("aria-label", o.word); } else b.textContent = o.word;
-        b.onclick = ()=>{
-          if (answered) return; answered = true;
-          queue.shift();
-          if (o.d === it.d){
-            b.classList.add("ok"); right++;
-            if (!missed.has(it.d)) score++;
-            if (queue.length) cheer();
-          } else {
-            b.classList.add("bad"); btns[choices.indexOf(it)].classList.add("ok");
-            missed.add(it.d);
-            queue.push(it);
-          }
-          setTimeout(()=>{
-            if (queue.length) return round();
-            done(score + " / " + total + " RIGHT FIRST TIME!", 1, Math.round(LEVELS[lv].coins * score / total));
-          }, o.d === it.d ? 1100 : 1600);
-        };
+        b.onclick = ()=> answer(o, b);
         opts.appendChild(b);
         return b;
       });
+      function answer(o, b){
+        if (answered) return; answered = true;
+        clearTimeout(clock);
+        if (timed){ const w = getComputedStyle(bar).width; bar.style.transition = "none"; bar.style.width = w; }
+        queue.shift();
+        const good = o && o.d === it.d;
+        if (good){
+          b.classList.add("ok"); right++;
+          if (!missed.has(it.d)) score++;
+          if (queue.length) cheer();
+        } else {
+          if (b) b.classList.add("bad");
+          btns[choices.indexOf(it)].classList.add("ok");
+          missed.add(it.d);
+          queue.push(it);
+        }
+        setTimeout(()=>{
+          if (!opts.isConnected) return;
+          if (queue.length) return round();
+          done(score + " / " + total + " RIGHT FIRST TIME!", 1, Math.round(LEVELS[lv].coins * score / total));
+        }, good ? 1100 : 1600);
+      }
     }
     round();
   }
@@ -391,7 +416,7 @@
   }
 
   function hangman(lv, done){
-    const filt = [it=>!it.word.includes(" ") && letters(it.word).length <= 6, it=>letters(it.word).length <= 9, null][lv];
+    const filt = [it=>!it.word.includes(" ") && letters(it.word).length <= 6, it=>letters(it.word).length <= 9, it=>letters(it.word).length >= 7][lv];
     const total = 3;
     const queue = pick(total, filt);
     const missed = new Set();
@@ -401,7 +426,7 @@
     function round(){
       const it = queue[0];
       const target = it.word;
-      let lives = 6, over = false;
+      let lives = lv === 2 ? 5 : 6, over = false;
       const guessed = new Set();
       if (lv === 0) guessed.add(letters(target)[0]);
       pic.innerHTML = lv < 2 ? icon(it.d) : '<span class="hmq">?</span>';
