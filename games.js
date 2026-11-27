@@ -80,7 +80,8 @@
     { name:"WORD SEARCH",    ic:11, fn:wordSearch, lv:["3 SHORT WORDS","6 WORDS + DIAGONAL","8 WORDS + BACKWARDS"] },
     { name:"MEMORY",         ic:25, fn:memory,     lv:["4 PAIRS OF PICTURES","6 PAIRS: PICTURE + WORD","8 PAIRS: PICTURE + WORD"] },
     { name:"MIXED-UP WORDS", ic:9,  fn:scramble,   lv:["SHORT WORDS + FIRST LETTER","LONGER WORDS","ALL THE WORDS"] },
-    { name:"WHAT IS IT?",    ic:1,  fn:quiz,       lv:["3 ANSWERS","4 ANSWERS","READ THE WORD, FIND THE PICTURE"] }
+    { name:"WHAT IS IT?",    ic:1,  fn:quiz,       lv:["3 ANSWERS","4 ANSWERS","READ THE WORD, FIND THE PICTURE"] },
+    { name:"HANGMAN",        ic:2,  fn:hangman,    lv:["SHORT WORDS + PICTURE","LONGER WORDS + PICTURE","NO PICTURE!"] }
   ];
 
   function menu(){
@@ -366,6 +367,97 @@
         };
         opts.appendChild(b);
         return b;
+      });
+    }
+    round();
+  }
+
+  function snowman(lives){
+    const parts = [
+      '<circle cx="45" cy="28" r="1.8" fill="#2a2420"/><circle cx="55" cy="28" r="1.8" fill="#2a2420"/><path d="M45 35q5 4 10 0" stroke="#2a2420" stroke-width="1.8" fill="none" stroke-linecap="round"/>',
+      '<circle cx="50" cy="52" r="2.2" fill="#2a2420"/><circle cx="50" cy="61" r="2.2" fill="#2a2420"/><circle cx="50" cy="86" r="2.4" fill="#2a2420"/>',
+      '<path d="M34 56L18 46M18 46l-3-6M18 46l-6 1M66 56l16-10M82 46l3-6M82 46l6 1" stroke="#8a5530" stroke-width="2.6" stroke-linecap="round" fill="none"/>',
+      '<path d="M50 30l12 3-12 3z" fill="#f08a24"/>',
+      '<path d="M37 41q13 7 26 0v5q-13 7-26 0z" fill="#d8392f"/><rect x="54" y="44" width="6" height="15" rx="2" fill="#d8392f"/>',
+      '<rect x="38" y="4" width="24" height="15" rx="2" fill="#2a2420"/><rect x="32" y="17" width="36" height="4" rx="2" fill="#2a2420"/><rect x="38" y="13" width="24" height="3" fill="#d8392f"/>'
+    ];
+    let s = '';
+    if (lives <= 0) s += '<ellipse cx="50" cy="114" rx="42" ry="6" fill="#bfe0f3"/>';
+    s += '<g' + (lives <= 0 ? ' opacity=".35" transform="translate(0 14) scale(1 .88)"' : '') + '>';
+    s += '<circle cx="50" cy="88" r="24" fill="#fff" stroke="#cfe3f0" stroke-width="2"/><circle cx="50" cy="56" r="17" fill="#fff" stroke="#cfe3f0" stroke-width="2"/><circle cx="50" cy="30" r="13" fill="#fff" stroke="#cfe3f0" stroke-width="2"/>';
+    parts.forEach((p,i)=>{ if (lives > i) s += p; });
+    s += '</g>';
+    return '<svg viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' + s + '</svg>';
+  }
+
+  function hangman(lv, done){
+    const filt = [it=>!it.word.includes(" ") && letters(it.word).length <= 6, it=>letters(it.word).length <= 9, null][lv];
+    const total = 3;
+    const queue = pick(total, filt);
+    const missed = new Set();
+    let solved = 0, firstTime = 0;
+    body.insertAdjacentHTML("beforeend", '<p class="ginfo">GUESS THE WORD! TAP THE LETTERS</p><div class="hm"><div class="scpic hmpic"></div><div class="hmman"></div></div><div class="slots hmword"></div><div class="keys"></div><div class="gprog"></div>');
+    const pic = body.querySelector(".hmpic"), man = body.querySelector(".hmman"), word = body.querySelector(".hmword"), keys = body.querySelector(".keys"), prog = body.querySelector(".gprog");
+    function round(){
+      const it = queue[0];
+      const target = it.word;
+      let lives = 6, over = false;
+      const guessed = new Set();
+      if (lv === 0) guessed.add(letters(target)[0]);
+      pic.innerHTML = lv < 2 ? icon(it.d) : '<span class="hmq">?</span>';
+      man.innerHTML = snowman(lives);
+      function status(){ prog.textContent = "WORD " + (solved + 1) + " / " + total + "  ·  TRIES LEFT: " + lives; }
+      function drawWord(showAll){
+        word.innerHTML = "";
+        [...target].forEach(ch=>{
+          if (ch === " "){ word.insertAdjacentHTML("beforeend", '<span class="gap"></span>'); return; }
+          const sl = document.createElement("span");
+          sl.className = "slot";
+          if (guessed.has(ch)) sl.textContent = ch;
+          else if (showAll){ sl.textContent = ch; sl.classList.add("bad"); }
+          word.appendChild(sl);
+        });
+      }
+      status();
+      drawWord(false);
+      keys.innerHTML = "";
+      "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").forEach(ch=>{
+        const k = document.createElement("button");
+        k.className = "key"; k.textContent = ch;
+        if (guessed.has(ch)){ k.classList.add("ok"); k.disabled = true; }
+        k.onclick = ()=>{
+          if (over) return;
+          k.disabled = true;
+          guessed.add(ch);
+          if (target.includes(ch)){
+            k.classList.add("ok");
+            drawWord(false);
+            if (letters(target).split("").every(c=>guessed.has(c))){
+              over = true;
+              word.querySelectorAll(".slot").forEach(sl=>sl.classList.add("ok"));
+              if (lv === 2) pic.innerHTML = icon(it.d);
+              queue.shift(); solved++;
+              if (!missed.has(it.d)) firstTime++;
+              if (queue.length){ cheer(); setTimeout(round, 1600); }
+              else setTimeout(()=>done("YOU GUESSED ALL THE WORDS!", 2, Math.round(LEVELS[lv].coins * firstTime / total)), 1200);
+            }
+          } else {
+            k.classList.add("bad");
+            lives--;
+            man.innerHTML = snowman(lives);
+            shake(man);
+            status();
+            if (lives <= 0){
+              over = true;
+              drawWord(true);
+              if (lv === 2) pic.innerHTML = icon(it.d);
+              missed.add(it.d);
+              queue.push(queue.shift());
+              setTimeout(round, 2200);
+            }
+          }
+        };
+        keys.appendChild(k);
       });
     }
     round();

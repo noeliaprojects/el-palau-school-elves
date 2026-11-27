@@ -253,6 +253,22 @@
   .bigelf.jump{animation:hop .6s ease-in-out 3}
   @keyframes hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
   @media (prefers-reduced-motion: reduce){ .cheer.show img,.bigelf.jump{animation:none} }
+
+  .gcard:nth-child(5){background:#7b4fc9;box-shadow:0 5px 0 #5a36a0}
+  .gcard:last-child:nth-child(odd){grid-column:1/-1;aspect-ratio:auto;flex-direction:row;padding:14px}
+  .gcard:last-child:nth-child(odd) .ge{width:84px;flex:0 0 84px}
+  .hm{display:flex;justify-content:center;align-items:center;gap:14px;margin-bottom:12px}
+  .hm .hmpic{width:110px;height:110px;margin:0}
+  .hmq{font:800 64px/1 "Bricolage Grotesque",sans-serif;color:#7b4fc9}
+  .hmman{width:96px;height:115px}
+  .hmman svg{width:100%;height:100%}
+  span.slot{display:inline-flex;align-items:center;justify-content:center}
+  .keys{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;max-width:420px;margin:0 auto}
+  .key{aspect-ratio:1;border:0;border-radius:9px;background:#fff;box-shadow:0 3px 0 #e4ddca;padding:0;cursor:pointer;
+    font:800 clamp(15px,4.6vw,21px)/1 "Nunito",sans-serif;color:var(--ink)}
+  .key.ok{background:#bfe6cc;color:var(--elf2)}
+  .key.bad{background:#f6c3be;color:#a5241c;opacity:.65}
+  .key:disabled{cursor:default}
 </style>
 </head>
 <body>
