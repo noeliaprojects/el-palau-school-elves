@@ -1,0 +1,115 @@
+(function(){
+  const K_COINS = "palau-elves-coins", K_PETS = "palau-elves-pets", K_BUDDY = "palau-elves-buddy";
+  const get = (k, def)=>{ try{ const v = localStorage.getItem(k); return v === null ? def : JSON.parse(v); }catch(e){ return def; } };
+  const set = (k, v)=>{ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} };
+
+  const COIN = '<svg class="ci" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.5" fill="#f2b632" stroke="#c48f1c" stroke-width="2"/><path d="M10 5l1.5 3 3.3.4-2.4 2.3.6 3.3L10 12.4 7 14l.6-3.3-2.4-2.3 3.3-.4z" fill="#fff6d6"/></svg>';
+
+  function elfSVG(o){
+    const sk = o.skin, body = o.body, shoes = o.shoes || "#1f7342", band = o.band || "#fbf7ee";
+    const acc = o.acc || [];
+    let s = "";
+    s += `<path d="M46 106H34c-6 0-9-4-7-7 2 2 4 2 6 0h13z" fill="${shoes}"/><path d="M54 106h12c6 0 9-4 7-7-2 2-4 2-6 0H54z" fill="${shoes}"/>`;
+    s += `<rect x="40" y="90" width="7" height="14" fill="#fff"/><rect x="53" y="90" width="7" height="14" fill="#fff"/>`;
+    s += `<path d="M40 94h7M40 100h7M53 94h7M53 100h7" stroke="${o.legs || "#d8392f"}" stroke-width="3"/>`;
+    s += `<path d="M38 70L25 85M62 70L75 85" stroke="${body}" stroke-width="8" stroke-linecap="round"/>`;
+    if (o.long) s += `<path d="M30 40Q22 66 35 70Q32 52 37 42zM70 40Q78 66 65 70Q68 52 63 42z" fill="${o.hair}"/>`;
+    s += `<path d="M37 64H63L68 96L63.5 92L59 96L54.5 92L50 96L45.5 92L41 96L36.5 92L32 96Z" fill="${body}"/>`;
+    s += `<rect x="35" y="79" width="30" height="5" fill="${o.belt || "#3b2a1e"}"/><rect x="46" y="78" width="8" height="7" rx="1" fill="none" stroke="#f2b632" stroke-width="2"/>`;
+    s += `<path d="M38 64L44 71L50 64L56 71L62 64z" fill="${o.collar || band}"/>`;
+    s += `<circle cx="24" cy="87" r="5" fill="${sk}"/><circle cx="76" cy="87" r="5" fill="${sk}"/>`;
+    s += `<path d="M31 45L14 35L31 55z" fill="${sk}"/><path d="M69 45L86 35L69 55z" fill="${sk}"/>`;
+    s += `<circle cx="50" cy="46" r="21" fill="${sk}"/>`;
+    if (o.hair) s += `<path d="M29.5 40Q28 52 35 51Q33 45 38 39zM70.5 40Q72 52 65 51Q67 45 62 39z" fill="${o.hair}"/>`;
+    s += `<ellipse cx="43" cy="48" rx="2.8" ry="3.4" fill="#2a2420"/><ellipse cx="57" cy="48" rx="2.8" ry="3.4" fill="#2a2420"/>`;
+    s += `<circle cx="44" cy="46.8" r="1" fill="#fff"/><circle cx="58" cy="46.8" r="1" fill="#fff"/>`;
+    s += `<circle cx="37" cy="54" r="3.8" fill="#f3a7a0" opacity=".7"/><circle cx="63" cy="54" r="3.8" fill="#f3a7a0" opacity=".7"/>`;
+    if (acc.includes("freckles")) s += `<g fill="#b86f4a">${[[35,51],[38,53],[35,55],[65,51],[62,53],[65,55]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r=".9"/>`).join("")}</g>`;
+    if (acc.includes("beard")){
+      s += `<path d="M31 49Q31 76 50 78Q69 76 69 49Q62 60 50 58Q38 60 31 49z" fill="#fbfbfb" stroke="#e3e3e3"/>`;
+      s += `<path d="M42 57q8-5 16 0q-8 3-16 0z" fill="#fff" stroke="#e3e3e3"/>`;
+    } else {
+      s += `<path d="M46 55.5q4 4 8 0" stroke="#7a3b2e" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+    }
+    if (acc.includes("glasses")) s += `<g fill="none" stroke="#2a2420" stroke-width="1.8"><circle cx="43" cy="48" r="5.5"/><circle cx="57" cy="48" r="5.5"/><path d="M48.5 48h3"/></g>`;
+    if (o.tip === "left"){
+      s += `<path d="M72 37Q67 6 36 4Q16 4 9 19Q26 12 31 37z" fill="${o.hat}"/>`;
+    } else {
+      s += `<path d="M28 37Q33 6 64 4Q84 4 91 19Q74 12 69 37z" fill="${o.hat}"/>`;
+    }
+    const tipX = o.tip === "left" ? 9 : 91;
+    s += `<rect x="26" y="31" width="48" height="9" rx="4.5" fill="${band}"/>`;
+    if (acc.includes("bell")) s += `<path d="M${tipX-5} 24q0-8 5-8t5 8z" fill="#f2b632"/><circle cx="${tipX}" cy="24" r="1.6" fill="#b8862a"/>`;
+    else s += `<circle cx="${tipX}" cy="19" r="6" fill="${o.pom || "#fbf7ee"}"/>`;
+    if (acc.includes("holly")) s += `<ellipse cx="33" cy="30" rx="6" ry="3" fill="#2f9e5b" transform="rotate(-30 33 30)"/><ellipse cx="42" cy="30" rx="6" ry="3" fill="#3a9a63" transform="rotate(30 42 30)"/><circle cx="37" cy="33" r="2.3" fill="#d8392f"/><circle cx="40" cy="34" r="2.3" fill="#d8392f"/>`;
+    if (acc.includes("bow")) s += `<path d="M60 35l-8-5v10zM60 35l8-5v10z" fill="#ff7eb6"/><circle cx="60" cy="35" r="2.5" fill="#e05597"/>`;
+    if (acc.includes("scarf")) s += `<rect x="36" y="62" width="28" height="6" rx="3" fill="${o.scarf}"/><rect x="55" y="66" width="6" height="15" rx="2" fill="${o.scarf}"/><path d="M40 62v6M46 62v6M52 62v6M55 72h6M55 77h6" stroke="#fff" stroke-width="1.6"/>`;
+    if (acc.includes("tinsel")) s += `<path d="M36 65q14 8 28 0" stroke="#f2b632" stroke-width="7" fill="none" stroke-dasharray="1.4 1.6"/>`;
+    if (acc.includes("buttons")) s += `<circle cx="50" cy="72" r="2.6" fill="#f2b632"/><circle cx="50" cy="89" r="2.6" fill="#f2b632"/>`;
+    if (acc.includes("flake")) s += `<g stroke="#fff" stroke-width="1.6" stroke-linecap="round"><path d="M50 67v10M45.7 69.5l8.6 5M45.7 74.5l8.6-5"/></g>`;
+    if (acc.includes("wand")) s += `<path d="M77 86L88 68" stroke="#8a5530" stroke-width="2.5" stroke-linecap="round"/><path d="M89 59l2 4.2 4.6.6-3.4 3.2.9 4.6L89 69.4 84.9 71.6l.9-4.6-3.4-3.2 4.6-.6z" fill="#f2b632"/>`;
+    if (acc.includes("cookie")) s += `<circle cx="22" cy="83" r="7" fill="#b36b33"/><circle cx="20" cy="81" r="1.2" fill="#fff"/><circle cx="24" cy="81" r="1.2" fill="#fff"/><path d="M19 85q3 2 6 0" stroke="#fff" stroke-width="1.2" fill="none"/>`;
+    if (acc.includes("mug")) s += `<path d="M72 78h11v10a3 3 0 0 1-3 3h-5a3 3 0 0 1-3-3z" fill="#d8392f"/><path d="M83 81h2a2.5 2.5 0 0 1 0 5h-2" stroke="#d8392f" stroke-width="2" fill="none"/><ellipse cx="77.5" cy="78" rx="5.5" ry="1.5" fill="#6b3f20"/><path d="M75 75c-1.5-2 1.5-3 0-5M79 75c-1.5-2 1.5-3 0-5" stroke="#cfc6b4" stroke-width="1.2" fill="none"/>`;
+    if (acc.includes("candycane")) s += `<path d="M78 98V72a5 5 0 0 0-10 0" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M78 98V72a5 5 0 0 0-10 0" stroke="#d8392f" stroke-width="4" fill="none" stroke-dasharray="3 3"/>`;
+    if (acc.includes("headphones")) s += `<path d="M28 46Q27 16 50 15Q73 16 72 46" stroke="#2a2420" stroke-width="3" fill="none"/><rect x="23" y="40" width="9" height="14" rx="4" fill="${o.phones}"/><rect x="68" y="40" width="9" height="14" rx="4" fill="${o.phones}"/>`;
+    if (acc.includes("present")) s += `<rect x="15" y="80" width="14" height="12" rx="1.5" fill="#3d63c9"/><rect x="20.5" y="80" width="3" height="12" fill="#f2b632"/><path d="M22 80c-3-4-7-2-4 0zM22 80c3-4 7-2 4 0z" fill="#f2b632"/>`;
+    return '<svg viewBox="0 0 100 112" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
+  }
+
+  const PETS = [
+    { id:"jingle", ink:"#b8322a", about:"LOVES BELLS", say:["DING DING! WELL DONE!", "JINGLE JINGLE!", "HOORAY!", "YOU ROCK!"],  name:"JINGLE",  price:15,  skin:"#f6d2ae", hat:"#2f9e5b", band:"#d8392f", body:"#d8392f", hair:"#8a5530", acc:["bell"] },
+    { id:"holly", ink:"#1f7342", about:"VERY KIND", say:["I'M SO PROUD OF YOU!", "LOVELY!", "YOU'RE SO CLEVER!", "GOOD JOB, FRIEND!"],   name:"HOLLY",   price:20,  skin:"#e8b48a", hat:"#d8392f", body:"#2f9e5b", hair:"#6b3f20", long:true, tip:"left", acc:["holly"] },
+    { id:"pepper", ink:"#2a4596", about:"LOVES SPORTS", say:["GOAL!", "HIGH FIVE!", "LET'S GO!", "YOU'RE A CHAMPION!"],  name:"PEPPER",  price:30,  skin:"#c98f63", hat:"#3d63c9", body:"#3d63c9", hair:"#2a2420", shoes:"#2a4596", legs:"#3d63c9", acc:["scarf"], scarf:"#d8392f" },
+    { id:"ginger", ink:"#8a4a20", about:"ALWAYS HUNGRY", say:["YUMMY!", "COOKIE TIME!", "DELICIOUS!", "SWEET AS A COOKIE!"],  name:"GINGER",  price:40,  skin:"#f3c9a8", hat:"#8a5530", band:"#f2b632", body:"#b36b33", hair:"#d9692a", shoes:"#6b3f20", acc:["freckles","cookie"] },
+    { id:"twinkle", ink:"#5a36a0", about:"A MAGIC ELF", say:["MAGIC!", "ABRACADABRA!", "SPARKLE, SPARKLE!", "YOU'RE A STAR!"], name:"TWINKLE", price:50,  skin:"#f6d2ae", hat:"#7b4fc9", body:"#7b4fc9", hair:"#f2d16b", long:true, shoes:"#5a36a0", legs:"#7b4fc9", tip:"left", acc:["wand"] },
+    { id:"coco", ink:"#6b3f20", about:"LOVES HOT CHOCOLATE", say:["NICE AND EASY!", "SO COOL!", "WARM HUGS!", "MMM, PERFECT!"],    name:"COCO",    price:60,  skin:"#8d5a3b", hat:"#6b3f20", band:"#fbf7ee", body:"#2f9e5b", hair:"#2a2420", acc:["mug"] },
+    { id:"buttons", ink:"#2a7a4a", about:"VERY SMART", say:["CORRECT!", "EXCELLENT!", "VERY SMART!", "TOP OF THE CLASS!"], name:"BUTTONS", price:70,  skin:"#e8b48a", hat:"#2f9e5b", body:"#2f9e5b", hair:"#8a5530", acc:["buttons","glasses"] },
+    { id:"snowy", ink:"#2f7fb5", about:"A BIT SHY", say:["BRRR... BRILLIANT!", "SNOW-TASTIC!", "OH! WELL DONE!", "COOL!"],   name:"SNOWY",   price:85,  skin:"#f6d2ae", hat:"#8cc4e8", band:"#ffffff", body:"#5aa6d6", hair:"#f4f0e6", long:true, shoes:"#3b7fb0", legs:"#5aa6d6", tip:"left", acc:["flake"] },
+    { id:"sparkle", ink:"#c2357a", about:"LOVES PINK", say:["FABULOUS!", "WOW, WOW, WOW!", "SO PRETTY!", "YOU SHINE!"], name:"SPARKLE", price:100, skin:"#c98f63", hat:"#ff7eb6", body:"#ff7eb6", hair:"#2a2420", long:true, shoes:"#e05597", legs:"#ff7eb6", acc:["bow","candycane"] },
+    { id:"tinsel", ink:"#a86400", about:"A PARTY ELF", say:["PARTY TIME!", "WOO-HOO!", "LET'S DANCE!", "SHINY!"],  name:"TINSEL",  price:120, skin:"#f3c9a8", hat:"#f2b632", band:"#d8392f", body:"#e09a1e", hair:"#d9692a", shoes:"#a5241c", acc:["tinsel","present"] },
+    { id:"blitz", ink:"#c4570f", about:"LOVES MUSIC", say:["ROCK ON!", "YEAH!", "AWESOME!", "THAT'S MY SONG!"],   name:"BLITZ",   price:140, skin:"#8d5a3b", hat:"#f07a24", body:"#f07a24", hair:"#2a2420", shoes:"#2a2420", legs:"#f07a24", acc:["headphones"], phones:"#3d63c9" },
+    { id:"grandpa", ink:"#a5241c", about:"THE OLDEST ELF", say:["OH HO HO!", "SPLENDID!", "VERY GOOD!", "WELL DONE, KIDDO!"], name:"GRANDPA", price:160, skin:"#f3c9a8", hat:"#d8392f", body:"#a5241c", hair:"#e9e9e9", tip:"left", acc:["beard","glasses"] }
+  ];
+
+  let defaultHat = "";
+  const listeners = [];
+  const K = {
+    COIN, PETS, elfSVG,
+    elfURL: p => "data:image/svg+xml;charset=utf-8," + encodeURIComponent(elfSVG(p)),
+    coins: ()=> get(K_COINS, 0),
+    owned: ()=> get(K_PETS, []),
+    buddy: ()=> get(K_BUDDY, null),
+    add(n){
+      if (!n) return;
+      set(K_COINS, K.coins() + n);
+      K.refresh(true);
+    },
+    buy(id){
+      const p = PETS.find(x=>x.id===id);
+      if (!p || K.owned().includes(id) || K.coins() < p.price) return false;
+      set(K_COINS, K.coins() - p.price);
+      set(K_PETS, K.owned().concat(id));
+      set(K_BUDDY, id);
+      K.refresh();
+      return true;
+    },
+    choose(id){ if (K.owned().includes(id)){ set(K_BUDDY, id); K.refresh(); } },
+    setHat(url){ defaultHat = url; K.refresh(); },
+    onChange(fn){ listeners.push(fn); },
+    refresh(bump){
+      const n = document.getElementById("coinNum");
+      if (n) n.textContent = K.coins();
+      const pill = document.getElementById("coinPill");
+      if (bump && pill) pill.animate([{transform:"scale(1)"},{transform:"scale(1.25)"},{transform:"scale(1)"}],{duration:450});
+      const img = document.getElementById("hatImg");
+      const b = PETS.find(p=>p.id===K.buddy());
+      if (img){
+        img.src = b ? K.elfURL(b) : defaultHat;
+        img.classList.toggle("buddy", !!b);
+        img.alt = b ? "Your elf " + b.name : "";
+      }
+      listeners.forEach(fn=>fn());
+    }
+  };
+  window.ELFKIT = K;
+})();

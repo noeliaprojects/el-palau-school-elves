@@ -1,0 +1,373 @@
+(function(){
+  const E = window.ELVES, K = window.ELFKIT;
+  if (!E || !K) return;
+  const ITEMS = Object.keys(E.WORDS).map(d=>({ d:+d, word:E.WORDS[d].toLocaleUpperCase("en") }));
+  const letters = w => w.replace(/[^A-Z]/g,"");
+  const shuffle = a => { a = a.slice(); for (let i=a.length-1;i>0;i--){ const j=Math.random()*(i+1)|0; [a[i],a[j]]=[a[j],a[i]]; } return a; };
+  const pick = (n, f) => shuffle(f ? ITEMS.filter(f) : ITEMS).slice(0, n);
+  const icon = d => E.svg(E.ICONS[d]);
+  const shake = el => el.animate([{transform:"translateX(0)"},{transform:"translateX(-6px)"},{transform:"translateX(6px)"},{transform:"translateX(0)"}],{duration:300});
+  const C = n => n + " " + K.COIN;
+
+  const PRAISE = ["GREAT JOB!","WELL DONE!","AWESOME!","YOU'RE A STAR!","SUPER!","FANTASTIC!","BRILLIANT!","WOW!","AMAZING!","YES!"];
+  const cheerEl = document.createElement("div");
+  cheerEl.className = "cheer";
+  cheerEl.setAttribute("aria-live","polite");
+  cheerEl.innerHTML = '<img alt=""><span class="bub"></span>';
+  document.body.appendChild(cheerEl);
+  let cheerT = null, lastPraise = "";
+  function cheerElf(){
+    const mine = K.PETS.find(p=>p.id===K.buddy());
+    return mine || K.PETS[Math.random()*K.PETS.length|0];
+  }
+  function phrase(el){
+    const list = (el && el.say) || PRAISE;
+    let w; do { w = list[Math.random()*list.length|0]; } while (w === lastPraise && list.length > 1);
+    lastPraise = w;
+    return w;
+  }
+  function cheer(){
+    const el = cheerElf();
+    const w = phrase(el);
+    cheerEl.querySelector("img").src = K.elfURL(el);
+    const bub = cheerEl.querySelector(".bub");
+    bub.textContent = w;
+    bub.style.color = el.ink || "";
+    cheerEl.classList.remove("show"); void cheerEl.offsetWidth; cheerEl.classList.add("show");
+    clearTimeout(cheerT);
+    cheerT = setTimeout(()=>cheerEl.classList.remove("show"), 1400);
+  }
+
+  const LEVELS = [
+    { name:"EASY",   stars:"★",   coins:5  },
+    { name:"MEDIUM", stars:"★★",  coins:10 },
+    { name:"HARD",   stars:"★★★", coins:20 }
+  ];
+
+  const ov = document.getElementById("games");
+  const body = document.getElementById("gBody");
+  const title = document.getElementById("gTitle");
+  const back = document.getElementById("gBack");
+  let backTo = null;
+
+  function openOv(fn){ ov.classList.add("show"); document.body.style.overflow = "hidden"; fn(); }
+  document.getElementById("gamesBtn").addEventListener("click", ()=>openOv(menu));
+  document.getElementById("petsBtn").addEventListener("click", ()=>openOv(()=>shop(null)));
+  document.getElementById("coinPill").addEventListener("click", ()=>openOv(()=>shop(null)));
+  document.getElementById("gClose").addEventListener("click", close);
+  back.addEventListener("click", ()=>{ if (backTo) backTo(); });
+  document.addEventListener("keydown", e=>{ if (e.key === "Escape" && ov.classList.contains("show")) close(); });
+  function close(){ cheerEl.classList.remove("show"); ov.classList.remove("show"); body.innerHTML = ""; document.body.style.overflow = ""; }
+  function screen(t, prev){
+    title.textContent = t;
+    backTo = prev;
+    back.style.visibility = prev ? "visible" : "hidden";
+    body.innerHTML = "";
+    body.scrollTop = 0;
+  }
+  function coinBar(){
+    const bar = document.createElement("div");
+    bar.className = "coinbar";
+    bar.innerHTML = '<span class="cb">' + C(K.coins()) + '</span>';
+    const b = document.createElement("button");
+    b.className = "cbtn"; b.textContent = "🧝 MY ELVES";
+    b.onclick = ()=> shop(menu);
+    bar.appendChild(b);
+    return bar;
+  }
+
+  const GAMES = [
+    { name:"WORD SEARCH",    ic:11, fn:wordSearch, lv:["3 SHORT WORDS","6 WORDS + DIAGONAL","8 WORDS + BACKWARDS"] },
+    { name:"MEMORY",         ic:25, fn:memory,     lv:["4 PAIRS OF PICTURES","6 PAIRS: PICTURE + WORD","8 PAIRS: PICTURE + WORD"] },
+    { name:"MIXED-UP WORDS", ic:9,  fn:scramble,   lv:["SHORT WORDS + FIRST LETTER","LONGER WORDS","ALL THE WORDS"] },
+    { name:"WHAT IS IT?",    ic:1,  fn:quiz,       lv:["3 ANSWERS","4 ANSWERS","READ THE WORD, FIND THE PICTURE"] }
+  ];
+
+  function menu(){
+    screen("GAMES", null);
+    body.appendChild(coinBar());
+    const m = document.createElement("div");
+    m.className = "gmenu";
+    GAMES.forEach(g=>{
+      const b = document.createElement("button");
+      b.className = "gcard";
+      b.innerHTML = '<span class="ge">'+icon(g.ic)+'</span><span>'+g.name+'</span>';
+      b.onclick = ()=> levels(g);
+      m.appendChild(b);
+    });
+    body.appendChild(m);
+  }
+
+  function levels(g){
+    screen(g.name, menu);
+    body.insertAdjacentHTML("beforeend", '<div class="scpic">'+icon(g.ic)+'</div><p class="ginfo">CHOOSE A LEVEL</p>');
+    const wrap = document.createElement("div");
+    wrap.className = "levels";
+    LEVELS.forEach((L,i)=>{
+      const b = document.createElement("button");
+      b.className = "lvl l" + i;
+      b.innerHTML = '<span class="st">'+L.stars+'</span><span class="ln">'+L.name+'<small>'+g.lv[i]+'</small></span><span class="lc">+'+C(L.coins)+'</span>';
+      b.onclick = ()=> play(g, i);
+      wrap.appendChild(b);
+    });
+    body.appendChild(wrap);
+  }
+
+  function play(g, lv){
+    screen(g.name + " · " + LEVELS[lv].name, ()=>levels(g));
+    g.fn(lv, (msg, d, coins)=> win(g, lv, msg, d, coins));
+  }
+
+  function win(g, lv, msg, d, coins){
+    if (coins === undefined) coins = LEVELS[lv].coins;
+    K.add(coins);
+    E.confetti();
+    screen(g.name + " · " + LEVELS[lv].name, ()=>levels(g));
+    cheerEl.classList.remove("show");
+    const el = cheerElf();
+    body.innerHTML = '<div class="gwin"><div class="winelf"><img class="bigelf jump" src="'+K.elfURL(el)+'" alt=""><span class="bub" style="color:'+el.ink+'">'+phrase(el)+'</span></div><b>'+msg+'</b><div class="earn">+'+C(coins)+'</div></div>';
+    const w = body.firstChild;
+    const next = K.PETS.find(p=>!K.owned().includes(p.id));
+    if (next){
+      const left = next.price - K.coins();
+      w.insertAdjacentHTML("beforeend", left > 0
+        ? '<p class="ginfo">'+left+' MORE COINS FOR '+next.name+'!</p>'
+        : '<p class="ginfo">YOU CAN BUY A NEW ELF!</p>');
+    }
+    const mk = (txt, cls, fn)=>{ const b=document.createElement("button"); b.className="gbtn "+cls; b.textContent=txt; b.onclick=fn; w.appendChild(b); };
+    mk("PLAY AGAIN", "", ()=>play(g, lv));
+    mk("🧝 MY ELVES", "blue", ()=>shop(()=>levels(g)));
+    mk("MORE GAMES", "alt", menu);
+  }
+
+  function shop(prev){
+    screen("MY ELVES", prev || null);
+    if (!prev){ back.style.visibility = "visible"; backTo = menu; }
+    const owned = K.owned(), buddy = K.buddy(), coins = K.coins();
+    body.insertAdjacentHTML("beforeend",
+      '<div class="wallet">'+C(coins)+'</div>' +
+      '<p class="ginfo">PLAY GAMES AND OPEN DOORS TO GET COINS.<br>USE YOUR COINS TO BUY NEW ELVES!</p>');
+    const grid = document.createElement("div");
+    grid.className = "pets";
+    K.PETS.forEach(p=>{
+      const has = owned.includes(p.id);
+      const card = document.createElement("div");
+      card.className = "pet" + (has ? " has" : "") + (buddy === p.id ? " buddy" : "");
+      card.innerHTML = '<img src="'+K.elfURL(p)+'" alt="">' + '<b>'+(has ? p.name : "???")+'</b>' + (has ? '<small style="color:'+p.ink+'">'+p.about+'</small>' : '');
+      const b = document.createElement("button");
+      if (buddy === p.id){ b.className = "pbtn on"; b.textContent = "★ MY ELF"; b.disabled = true; }
+      else if (has){ b.className = "pbtn"; b.textContent = "CHOOSE"; b.onclick = ()=>{ K.choose(p.id); shop(prev); }; }
+      else if (coins >= p.price){
+        b.className = "pbtn buy"; b.innerHTML = "BUY · " + C(p.price);
+        b.onclick = ()=>{ if (K.buy(p.id)){ E.confetti(); newElf(p, prev); } };
+      } else { b.className = "pbtn no"; b.innerHTML = C(p.price); b.disabled = true; }
+      card.appendChild(b);
+      grid.appendChild(card);
+    });
+    body.appendChild(grid);
+  }
+  function newElf(p, prev){
+    screen("NEW ELF!", ()=>shop(prev));
+    body.innerHTML = '<div class="gwin"><div class="winelf"><img class="bigelf jump" src="'+K.elfURL(p)+'" alt=""><span class="bub" style="color:'+p.ink+'">'+p.say[0]+'</span></div><b>HELLO, '+p.name+'!</b><p class="ginfo">'+p.name+(p.about.startsWith("LOVES") ? ' ' : ' IS ')+p.about+'.<br>'+p.name+' IS YOUR ELF NOW. LOOK AT THE TOP OF THE CALENDAR!</p></div>';
+    const w = body.firstChild;
+    const b1 = document.createElement("button"); b1.className = "gbtn"; b1.textContent = "MY ELVES"; b1.onclick = ()=>shop(prev);
+    const b2 = document.createElement("button"); b2.className = "gbtn alt"; b2.textContent = "PLAY GAMES"; b2.onclick = menu;
+    w.append(b1, b2);
+  }
+
+  function wordSearch(lv, done){
+    const N = [6,10,12][lv], want = [3,6,8][lv];
+    const dirs = [[[0,1],[1,0]], [[0,1],[1,0],[1,1]], [[0,1],[1,0],[1,1],[0,-1],[-1,0],[-1,-1],[1,-1],[-1,1]]][lv];
+    const grid = Array.from({length:N}, ()=>Array(N).fill(""));
+    const placed = [];
+    pick(25, it=>letters(it.word).length <= N).forEach(it=>{
+      if (placed.length >= want) return;
+      const w = letters(it.word);
+      for (let t=0; t<300; t++){
+        const [dr,dc] = dirs[Math.random()*dirs.length|0];
+        const r0 = Math.random()*N|0, c0 = Math.random()*N|0;
+        const r1 = r0 + dr*(w.length-1), c1 = c0 + dc*(w.length-1);
+        if (r1 < 0 || r1 >= N || c1 < 0 || c1 >= N) continue;
+        let ok = true;
+        for (let i=0;i<w.length;i++){ const ch = grid[r0+dr*i][c0+dc*i]; if (ch && ch !== w[i]){ ok = false; break; } }
+        if (!ok) continue;
+        const cells = [];
+        for (let i=0;i<w.length;i++){ grid[r0+dr*i][c0+dc*i] = w[i]; cells.push((r0+dr*i)*N + c0+dc*i); }
+        placed.push({ ...it, cells, found:false });
+        break;
+      }
+    });
+    const AB = "ABCDEFGHIJKLMNOPRSTUVWY";
+    for (let r=0;r<N;r++) for (let c=0;c<N;c++) if (!grid[r][c]) grid[r][c] = AB[Math.random()*AB.length|0];
+
+    body.insertAdjacentHTML("beforeend", '<p class="ginfo">TAP THE FIRST LETTER, THEN THE LAST LETTER</p><div class="ws" style="grid-template-columns:repeat('+N+',1fr)"></div><div class="wlist"></div>');
+    const ws = body.querySelector(".ws"), list = body.querySelector(".wlist");
+    const cellEls = [];
+    grid.flat().forEach((ch,i)=>{
+      const b = document.createElement("button");
+      b.className = "wc"; b.textContent = ch;
+      b.style.fontSize = "clamp(12px," + (44/N) + "vw," + (N <= 6 ? 32 : 21) + "px)";
+      b.onclick = ()=> tap(i);
+      ws.appendChild(b); cellEls.push(b);
+    });
+    placed.forEach(p=>{
+      const el = document.createElement("div");
+      el.className = "wi";
+      el.innerHTML = icon(p.d) + '<span>' + p.word + '</span>';
+      p.el = el; list.appendChild(el);
+    });
+    let first = null;
+    function tap(i){
+      if (first === null){ first = i; cellEls[i].classList.add("sel"); return; }
+      const a = first; first = null;
+      cellEls[a].classList.remove("sel");
+      if (a === i) return;
+      const p = placed.find(p=>!p.found && (
+        (p.cells[0]===a && p.cells[p.cells.length-1]===i) || (p.cells[0]===i && p.cells[p.cells.length-1]===a)));
+      if (p){
+        p.found = true;
+        p.el.classList.add("found");
+        p.cells.forEach(c=>cellEls[c].classList.add("ok"));
+        if (placed.every(x=>x.found)) setTimeout(()=>done("YOU FOUND ALL THE WORDS!", 11), 900);
+        else cheer();
+      } else shake(cellEls[i]);
+    }
+  }
+
+  function memory(lv, done){
+    const items = pick([4,6,8][lv]);
+    const cards = shuffle(items.flatMap(it=>[{d:it.d, pic:true}, lv === 0 ? {d:it.d, pic:true} : {d:it.d, word:it.word}]));
+    body.insertAdjacentHTML("beforeend", '<p class="ginfo">' + (lv === 0 ? "FIND THE PAIRS" : "FIND EACH PICTURE AND ITS WORD") + '</p><div class="mem"></div><div class="gprog"></div>');
+    const g = body.querySelector(".mem"), prog = body.querySelector(".gprog");
+    let open = [], lock = false, pairs = 0, tries = 0;
+    prog.textContent = "TRIES: 0";
+    cards.forEach(c=>{
+      const b = document.createElement("button");
+      b.className = "mc";
+      b.innerHTML = '<span class="back">'+icon(11)+'</span><span class="front">'+(c.pic ? icon(c.d) + (lv === 0 ? '<span class="cap">'+E.WORDS[c.d].toLocaleUpperCase("en")+'</span>' : '') : '<b>'+c.word+'</b>')+'</span>';
+      b.onclick = ()=>{
+        if (lock || b.classList.contains("up")) return;
+        b.classList.add("up");
+        open.push([b,c]);
+        if (open.length < 2) return;
+        lock = true;
+        const [[b1,c1],[b2,c2]] = open; open = [];
+        prog.textContent = "TRIES: " + (++tries);
+        if (c1.d === c2.d){
+          b1.classList.add("done"); b2.classList.add("done"); lock = false;
+          if (++pairs === items.length) setTimeout(()=>done("WELL DONE!", 25), 900);
+          else cheer();
+        } else setTimeout(()=>{ b1.classList.remove("up"); b2.classList.remove("up"); lock = false; }, 1000);
+      };
+      g.appendChild(b);
+    });
+  }
+
+  function scramble(lv, done){
+    const filt = [it=>!it.word.includes(" ") && letters(it.word).length <= 6, it=>letters(it.word).length <= 9, null][lv];
+    const rounds = pick(5, filt);
+    let r = 0;
+    body.insertAdjacentHTML("beforeend", '<p class="ginfo">LOOK AT THE PICTURE AND PUT THE LETTERS IN ORDER</p><div class="scpic"></div><div class="slots"></div><div class="tiles"></div><div class="gprog"></div>');
+    const pic = body.querySelector(".scpic"), slots = body.querySelector(".slots"), tiles = body.querySelector(".tiles"), prog = body.querySelector(".gprog");
+    function round(){
+      const it = rounds[r];
+      const target = letters(it.word);
+      pic.innerHTML = icon(it.d);
+      prog.textContent = (r+1) + " / " + rounds.length;
+      slots.innerHTML = ""; tiles.innerHTML = "";
+      const slotEls = [];
+      [...it.word].forEach(ch=>{
+        if (ch === " "){ const s = document.createElement("span"); s.className = "gap"; slots.appendChild(s); return; }
+        const s = document.createElement("button"); s.className = "slot"; slots.appendChild(s); slotEls.push(s);
+      });
+      const filled = Array(target.length).fill(null);
+      let pool = [...target];
+      if (lv === 0){
+        filled[0] = { textContent: target[0], fixed:true };
+        slotEls[0].textContent = target[0]; slotEls[0].classList.add("fixed");
+        pool = pool.slice(1);
+      }
+      let mix;
+      do { mix = shuffle(pool); } while (pool.length > 2 && mix.join("") === pool.join(""));
+      mix.forEach(ch=>{
+        const t = document.createElement("button");
+        t.className = "tile"; t.textContent = ch;
+        t.onclick = ()=>{
+          const k = filled.indexOf(null); if (k < 0) return;
+          filled[k] = t; slotEls[k].textContent = ch; t.classList.add("used"); t.disabled = true;
+          check();
+        };
+        tiles.appendChild(t);
+      });
+      slotEls.forEach((s,k)=> s.onclick = ()=>{
+        const t = filled[k]; if (!t || t.fixed) return;
+        filled[k] = null; s.textContent = ""; t.classList.remove("used"); t.disabled = false;
+      });
+      function check(){
+        if (filled.includes(null)) return;
+        if (filled.map(t=>t.textContent).join("") === target){
+          slotEls.forEach(s=>s.classList.add("ok"));
+          if (r < rounds.length - 1) cheer();
+          setTimeout(()=>{ r++; r < rounds.length ? round() : done("AMAZING!", 9); }, 1100);
+        } else {
+          slotEls.forEach(s=>s.classList.add("bad")); shake(slots);
+          setTimeout(()=>{
+            slotEls.forEach((s,k)=>{
+              s.classList.remove("bad");
+              const t = filled[k]; if (!t || t.fixed) return;
+              s.textContent = ""; t.classList.remove("used"); t.disabled = false; filled[k] = null;
+            });
+          }, 800);
+        }
+      }
+    }
+    round();
+  }
+
+  function quiz(lv, done){
+    const total = 8;
+    const queue = pick(total);
+    const missed = new Set();
+    const nOpts = [3,4,4][lv];
+    const reverse = lv === 2;
+    let score = 0, right = 0;
+    body.insertAdjacentHTML("beforeend",
+      '<p class="ginfo">' + (reverse ? "READ THE WORD AND FIND THE PICTURE" : "WHAT IS IT? CHOOSE THE WORD") + '</p>' +
+      (reverse ? '<div class="qword"></div>' : '<div class="scpic"></div>') +
+      '<div class="opts' + (reverse ? ' pics' : '') + '"></div><div class="gprog"></div>');
+    const pic = body.querySelector(reverse ? ".qword" : ".scpic"), opts = body.querySelector(".opts"), prog = body.querySelector(".gprog");
+    function round(){
+      const it = queue[0];
+      if (reverse) pic.textContent = it.word; else pic.innerHTML = icon(it.d);
+      prog.textContent = right + " / " + total + (missed.size ? "  ·  TRY AGAIN: " + queue.filter(x=>missed.has(x.d)).length : "");
+      opts.innerHTML = "";
+      let answered = false;
+      const choices = shuffle([it, ...pick(nOpts-1, x=>x.d !== it.d)]);
+      const btns = choices.map(o=>{
+        const b = document.createElement("button");
+        b.className = "opt";
+        if (reverse){ b.innerHTML = icon(o.d); b.setAttribute("aria-label", o.word); } else b.textContent = o.word;
+        b.onclick = ()=>{
+          if (answered) return; answered = true;
+          queue.shift();
+          if (o.d === it.d){
+            b.classList.add("ok"); right++;
+            if (!missed.has(it.d)) score++;
+            if (queue.length) cheer();
+          } else {
+            b.classList.add("bad"); btns[choices.indexOf(it)].classList.add("ok");
+            missed.add(it.d);
+            queue.push(it);
+          }
+          setTimeout(()=>{
+            if (queue.length) return round();
+            done(score + " / " + total + " RIGHT FIRST TIME!", 1, Math.round(LEVELS[lv].coins * score / total));
+          }, o.d === it.d ? 1100 : 1600);
+        };
+        opts.appendChild(b);
+        return b;
+      });
+    }
+    round();
+  }
+})();

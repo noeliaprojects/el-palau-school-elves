@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El Palau School Elves</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2f9e5b">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Palau Elves">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --night:#141b3a; --night2:#0b1027; --elf:#2f9e5b; --elf2:#1f7342; --red:#d8392f; --red2:#a5241c;
+    --snow:#fbf7ee; --gold:#f2b632; --ink:#1d2a4d; --wood:#8a5530; --wood2:#6b3f20;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{
+    font-family:"Nunito",system-ui,sans-serif;color:var(--ink);
+    background:
+      radial-gradient(90% 40% at 50% 0%, #ffffff 0%, transparent 70%),
+      linear-gradient(180deg,#e4f1fa 0%,#f3f7f9 45%,#fbf6ec 100%);
+    min-height:100vh;overflow-x:hidden;
+  }
+  #snow{position:fixed;inset:0;pointer-events:none;z-index:0}
+  main{position:relative;z-index:1;max-width:780px;margin:0 auto;padding:22px 14px 40px}
+
+  header{text-align:center;position:relative}
+  .hat{width:80px;height:auto;display:block;margin:0 auto 4px;transform:rotate(-10deg)}
+  .kicker{display:inline-block;font-weight:800;font-size:12px;letter-spacing:.2em;text-transform:uppercase;
+    color:var(--ink);background:var(--gold);padding:4px 10px;border-radius:4px;transform:rotate(-2deg)}
+  h1{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:clamp(34px,9vw,62px);line-height:.95;
+    margin:12px 0 8px;letter-spacing:-.02em}
+  h1 .small{display:block;font-size:.42em;font-weight:500;letter-spacing:.02em;color:#4b5b85;margin-bottom:4px}
+  h1 .elves{color:var(--elf);text-shadow:3px 3px 0 #f3b9b3}
+  .sub{font-size:15.5px;color:#4b5b85;margin:0 auto;max-width:420px;line-height:1.4}
+  .status{margin:14px auto 0;display:inline-block;font-weight:700;font-size:14px;
+    background:#fff;border:1.5px dashed var(--gold);box-shadow:0 2px 8px rgba(29,42,77,.08);padding:7px 14px;border-radius:10px}
+
+  .band{height:14px;margin:22px -14px 0;background:repeating-linear-gradient(90deg,var(--red) 0 22px,var(--snow) 22px 44px,var(--elf) 44px 66px,var(--snow) 66px 88px);opacity:.9}
+
+  .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px 10px;margin-top:22px}
+  @media (min-width:640px){ .grid{gap:18px 14px} }
+
+  .door{
+    position:relative;aspect-ratio:1/1.45;border:0;padding:0;cursor:pointer;color:var(--snow);
+    border-radius:999px 999px 8px 8px / 46% 46% 8px 8px;
+    background:
+      repeating-linear-gradient(90deg,rgba(0,0,0,.09) 0 2px,transparent 2px 22%),
+      linear-gradient(180deg,var(--elf) 0%,var(--elf2) 100%);
+    box-shadow:inset 0 0 0 3px var(--wood),inset 0 0 0 5px rgba(0,0,0,.18),0 5px 0 var(--wood2),0 8px 14px rgba(29,42,77,.22);
+    display:flex;flex-direction:column;align-items:center;justify-content:flex-end;overflow:hidden;
+    transition:transform .15s ease, filter .15s ease;
+  }
+  .door:nth-child(3n+2){background:repeating-linear-gradient(90deg,rgba(0,0,0,.09) 0 2px,transparent 2px 22%),linear-gradient(180deg,var(--red) 0%,var(--red2) 100%)}
+  .door:nth-child(5n+4){background:repeating-linear-gradient(90deg,rgba(0,0,0,.08) 0 2px,transparent 2px 22%),linear-gradient(180deg,#3d63c9 0%,#2a4596 100%)}
+  .door:active{transform:translateY(3px)}
+  .door .num{position:absolute;top:4%;left:0;right:0;text-align:center;
+    font:800 clamp(14px,4.3vw,24px)/1 "Bricolage Grotesque",sans-serif;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+  .door .medal{position:absolute;top:23.5%;left:18%;width:64%;aspect-ratio:1;border-radius:50%;background:var(--snow);
+    box-shadow:inset 0 0 0 2px rgba(0,0,0,.06),0 2px 5px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center}
+  .door .medal svg{width:80%;height:80%}
+  .door .knob{position:absolute;right:5%;top:64%;width:7%;aspect-ratio:1;border-radius:50%;background:var(--gold);
+    box-shadow:inset -1px -1px 0 rgba(0,0,0,.25)}
+  .door .word{position:relative;z-index:1;width:calc(100% - 8px);margin:0 4px 6px;padding:4px 2px;border-radius:5px;
+    background:var(--snow);color:var(--ink);text-transform:uppercase;text-align:center;
+    font:800 clamp(7.5px,2.2vw,11.5px)/1.1 "Nunito",sans-serif;letter-spacing:.03em;
+    min-height:2.6em;display:flex;align-items:center;justify-content:center;word-break:normal;overflow-wrap:normal;hyphens:none;white-space:normal}
+  .door.locked{filter:grayscale(.55) opacity(.6);cursor:default}
+  .door.locked .lock{position:absolute;top:22%;right:8%;font-size:clamp(10px,3vw,14px);z-index:2}
+  .door.today{animation:wiggle 2.2s ease-in-out infinite;z-index:2;
+    box-shadow:inset 0 0 0 3px var(--gold),inset 0 0 0 5px rgba(0,0,0,.18),0 5px 0 var(--wood2),0 0 0 4px rgba(242,182,50,.45),0 0 22px rgba(242,182,50,.7)}
+  .door.today .word{background:var(--gold)}
+  @keyframes wiggle{0%,100%{transform:rotate(0)}10%{transform:rotate(-3deg)}20%{transform:rotate(3deg)}30%{transform:rotate(0)}}
+  .door.opened{background-size:cover;background-position:center}
+  .door.opened .num{top:6%;text-shadow:0 1px 4px rgba(0,0,0,.8)}
+  .door.opened .medal{display:none}
+  .door.opened .knob{display:none}
+  .door .count{position:absolute;top:22%;right:8%;font:800 10px/1 "Nunito";background:rgba(0,0,0,.55);padding:3px 5px;border-radius:99px}
+
+  .testday{display:flex;align-items:center;gap:14px;width:100%;margin-top:24px;padding:12px 16px;border:2px dashed var(--gold);
+    border-radius:14px;cursor:pointer;text-align:left;color:var(--ink);background:#fff;font-family:"Nunito",sans-serif;box-shadow:0 3px 10px rgba(29,42,77,.08)}
+  .testday:active{transform:translateY(2px)}
+  .testday img{flex:0 0 52px;width:52px;height:52px}
+  .testday b{display:block;font:800 20px/1.1 "Bricolage Grotesque",sans-serif}
+  .testday small{display:block;font-size:13.5px;color:#4b5b85;margin-top:3px}
+  footer{text-align:center;margin-top:26px;font-size:13px;color:#7d8bb0}
+
+  .modal{position:fixed;inset:0;z-index:10;background:rgba(29,42,77,.55);backdrop-filter:blur(4px);
+    display:none;align-items:center;justify-content:center;padding:14px}
+  .modal.show{display:flex}
+  .card{width:min(460px,100%);background:var(--snow);color:var(--ink);border-radius:18px;padding:14px 14px 16px;
+    box-shadow:0 20px 60px rgba(0,0,0,.55);position:relative;max-height:100%;overflow:auto}
+  .card .day{text-align:center;font:800 13px/1 "Nunito";letter-spacing:.16em;text-transform:uppercase;color:#6a6f8c;margin-top:4px}
+  .card h2{font:800 clamp(24px,7vw,32px)/1.05 "Bricolage Grotesque",sans-serif;margin:6px 0 4px;text-align:center;
+    text-transform:uppercase;color:var(--elf2)}
+  .card .hint{text-align:center;font-size:14px;margin:0 0 10px;color:#5d6178;min-height:20px}
+  .close{position:absolute;top:6px;right:10px;border:0;background:transparent;font-size:30px;line-height:1;cursor:pointer;color:#5d6178}
+  .scratch{position:relative;width:100%;aspect-ratio:3/4;border-radius:12px;overflow:hidden;background:#e9e4d6;touch-action:pan-y}
+  .slides{position:absolute;inset:0;display:flex;transition:transform .35s ease}
+  .slides img{flex:0 0 100%;width:100%;height:100%;object-fit:cover;user-select:none;-webkit-user-drag:none}
+  .scratch canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;transition:opacity .6s ease;z-index:3}
+  .scratch canvas.done{opacity:0;pointer-events:none}
+  .nav{position:absolute;top:50%;transform:translateY(-50%);z-index:2;border:0;width:40px;height:40px;border-radius:50%;
+    background:rgba(255,255,255,.85);font:800 22px/1 "Nunito";color:var(--ink);cursor:pointer;display:none;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+  .nav.prev{left:8px}.nav.next{right:8px}
+  .scratch.revealed.multi .nav{display:block}
+  .scratch .counter{position:absolute;top:8px;right:8px;z-index:2;display:none;font:800 12px/1 "Nunito";color:#fff;
+    background:rgba(0,0,0,.55);padding:5px 8px;border-radius:99px}
+  .scratch.revealed.multi .counter{display:block}
+  .dots{display:flex;justify-content:center;gap:6px;margin-top:10px;min-height:9px}
+  .dots i{width:9px;height:9px;border-radius:50%;background:#cfcab9}
+  .dots i.on{background:var(--red)}
+  .ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;
+    background:repeating-linear-gradient(45deg,#f1ecdf 0 18px,#ebe4d3 18px 36px);color:var(--red2)}
+  .ph img{width:110px;height:110px}
+  .ph b{font:800 24px/1.1 "Bricolage Grotesque",sans-serif;display:block;margin-top:10px}
+  .ph span{font-size:14px;color:#6a6f8c;margin-top:6px;max-width:260px}
+  .bar{height:6px;background:#e4ddca;border-radius:99px;margin-top:10px;overflow:hidden}
+  .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--elf),var(--gold),var(--red));transition:width .15s}
+  .confetti{position:fixed;inset:0;pointer-events:none;z-index:20}
+
+  .topbar{display:flex;justify-content:flex-end;align-items:center;gap:6px;margin-bottom:12px}
+  .pill{border:0;border-radius:999px;padding:8px 11px;white-space:nowrap;font:800 13px/1 "Nunito",sans-serif;letter-spacing:.03em;color:#fff;cursor:pointer;
+    background:var(--elf);box-shadow:0 3px 0 var(--elf2)}
+  .pill.app{background:var(--red);box-shadow:0 3px 0 var(--red2)}
+  .pill.pets{background:#3d63c9;box-shadow:0 3px 0 #2a4596}
+  .pill:not(.coin){width:clamp(72px,22vw,96px);text-align:center;padding-left:4px;padding-right:4px}
+  .pill.coin{margin-right:auto;background:#fff;color:var(--ink);box-shadow:0 3px 0 #e4ddca;font-size:15px}
+  .ci{width:1.15em;height:1.15em;vertical-align:-.22em}
+  .hat.buddy{width:104px;transform:none;margin-bottom:6px}
+  .pill:active{transform:translateY(2px);box-shadow:none}
+
+  .appcard h2{color:var(--red2)}
+  .steps{display:grid;gap:10px;margin:8px 0 12px}
+  .steps div{background:#fff;border-radius:12px;padding:10px 12px;font-size:14.5px;line-height:1.4;box-shadow:0 2px 0 #e4ddca}
+  .steps b{display:block;font-size:12px;letter-spacing:.12em;color:var(--elf2);margin-bottom:2px}
+  .appnote{text-align:center;font-size:13.5px;color:#5d6178;margin:0}
+
+  .games{position:fixed;inset:0;z-index:15;display:none;flex-direction:column;text-transform:uppercase;color:var(--ink);
+    background:linear-gradient(180deg,#e4f1fa 0%,#fbf6ec 100%)}
+  .games.show{display:flex}
+  .snow2{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+  .ghead,.gbody{position:relative;z-index:1}
+  .ghead{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;background:#fff;box-shadow:0 2px 10px rgba(29,42,77,.08)}
+  .ghead h2{margin:0;font:800 clamp(15px,4.6vw,22px)/1.05 "Bricolage Grotesque",sans-serif;color:var(--elf2);text-align:center;flex:1}
+  .ghead button{border:0;border-radius:10px;padding:9px 10px;font:800 13px/1 "Nunito",sans-serif;background:#f0ece0;color:var(--ink);cursor:pointer;min-width:64px;white-space:nowrap}
+  .ghead button.home{background:var(--elf);color:#fff;box-shadow:0 3px 0 var(--elf2);border-radius:999px;padding:9px 12px}
+  .ghead{position:sticky;top:0}
+  .gbody{flex:1;overflow:auto;padding:16px 14px 32px;width:100%;max-width:560px;margin:0 auto}
+  .gmenu{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .gcard{aspect-ratio:1;border:0;border-radius:18px;cursor:pointer;color:#fff;font:800 clamp(14px,4.4vw,18px)/1.15 "Nunito",sans-serif;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:8px;background:var(--elf);box-shadow:0 5px 0 var(--elf2)}
+  .gcard:nth-child(2){background:var(--red);box-shadow:0 5px 0 var(--red2)}
+  .gcard:nth-child(3){background:#3d63c9;box-shadow:0 5px 0 #2a4596}
+  .gcard:nth-child(4){background:var(--gold);box-shadow:0 5px 0 #c48f1c;color:var(--ink)}
+  .gcard:active{transform:translateY(3px);box-shadow:none}
+  .gcard .ge{width:56%;aspect-ratio:1;border-radius:50%;background:var(--snow);display:flex;align-items:center;justify-content:center}
+  .gcard .ge svg{width:75%;height:75%}
+  .ginfo{text-align:center;font-weight:800;font-size:14px;color:#4b5b85;margin:0 0 12px}
+  .gprog{text-align:center;font-weight:800;color:#7d8bb0;margin-top:14px}
+  .ws{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;background:#fff;padding:6px;border-radius:12px;box-shadow:0 3px 0 #e4ddca;touch-action:manipulation}
+  .wc{aspect-ratio:1;border:0;border-radius:6px;background:#f6f2e8;font:800 clamp(14px,4.4vw,21px)/1 "Nunito",sans-serif;color:var(--ink);padding:0;cursor:pointer}
+  .wc.sel{background:var(--gold)}
+  .wc.ok{background:#bfe6cc;color:var(--elf2)}
+  .wlist{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+  .wi{display:flex;align-items:center;gap:8px;background:#fff;border-radius:10px;padding:6px 8px;font-weight:800;font-size:13px}
+  .wi svg{width:32px;height:32px;flex:0 0 32px}
+  .wi.found{opacity:.5}
+  .wi.found span{text-decoration:line-through}
+  .mem{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:460px;margin:0 auto}
+  .mc{aspect-ratio:3/4;border:0;border-radius:12px;padding:0;position:relative;cursor:pointer;background:transparent}
+  .mc .back,.mc .front{position:absolute;inset:0;border-radius:12px;display:flex;align-items:center;justify-content:center}
+  .mc .back{background:repeating-linear-gradient(45deg,var(--red) 0 10px,#c3302a 10px 20px);box-shadow:inset 0 0 0 3px var(--gold),0 3px 0 var(--red2)}
+  .mc .back svg{width:55%;height:55%}
+  .mc .front{display:none;background:#fff;padding:6px;box-shadow:inset 0 0 0 3px var(--gold),0 3px 0 #e4ddca}
+  .mc.up .front{display:flex}
+  .mc.up .back{display:none}
+  .mc.done .front{background:#e7f6ec;box-shadow:inset 0 0 0 3px var(--elf),0 3px 0 #bfe6cc}
+  .mc .front svg{width:82%;height:82%}
+  .mc .front{flex-direction:column;gap:2px}
+  .mc .cap{display:none;font:800 clamp(9px,2.6vw,13px)/1.05 "Nunito",sans-serif;text-align:center;color:var(--elf2)}
+  .mc.done .cap{display:block}
+  .mc.done .front svg{width:66%;height:66%}
+  .mc .front b{font:800 clamp(10px,3vw,15px)/1.15 "Nunito",sans-serif;text-align:center;color:var(--ink)}
+  .scpic{width:140px;height:140px;margin:0 auto 16px;background:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 0 #e4ddca}
+  .scpic svg{width:74%;height:74%}
+  .slots,.tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-bottom:16px}
+  .slot{width:clamp(28px,8vw,40px);height:clamp(38px,10.5vw,50px);border:0;border-bottom:4px solid var(--elf2);border-radius:8px;background:#fff;
+    font:800 clamp(18px,5.5vw,24px)/1 "Nunito",sans-serif;color:var(--ink);padding:0;cursor:pointer}
+  .slot.ok{background:#bfe6cc}
+  .slot.bad{background:#f6c3be}
+  .gap{width:14px}
+  .tile{width:clamp(36px,10.5vw,48px);height:clamp(36px,10.5vw,48px);border:0;border-radius:10px;background:var(--gold);box-shadow:0 3px 0 #c48f1c;
+    font:800 clamp(18px,5.5vw,24px)/1 "Nunito",sans-serif;color:var(--ink);padding:0;cursor:pointer}
+  .tile.used{visibility:hidden}
+  .opts{display:grid;gap:10px;max-width:380px;margin:0 auto}
+  .opt{border:0;border-radius:14px;padding:15px;background:#fff;box-shadow:0 3px 0 #e4ddca;font:800 18px/1.1 "Nunito",sans-serif;color:var(--ink);cursor:pointer}
+  .opt.ok{background:#bfe6cc}
+  .opt.bad{background:#f6c3be}
+  .gwin{text-align:center;padding:30px 10px}
+  .gwin .scpic{width:120px;height:120px}
+  .gwin b{display:block;font:800 clamp(26px,8vw,34px)/1.1 "Bricolage Grotesque",sans-serif;color:var(--elf2);margin-bottom:22px}
+  .gbtn{display:block;width:100%;max-width:300px;margin:0 auto 12px;border:0;border-radius:14px;padding:15px;font:800 17px/1 "Nunito",sans-serif;
+    background:var(--elf);color:#fff;box-shadow:0 4px 0 var(--elf2);cursor:pointer}
+  .gbtn.alt{background:#fff;color:var(--ink);box-shadow:0 4px 0 #e4ddca}
+
+  .coinbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px}
+  .cb{background:#fff;border-radius:999px;padding:8px 14px;font-weight:800;font-size:18px;box-shadow:0 3px 0 #e4ddca}
+  .cbtn{border:0;border-radius:999px;padding:10px 14px;font:800 14px/1 "Nunito",sans-serif;color:#fff;background:#3d63c9;box-shadow:0 3px 0 #2a4596;cursor:pointer}
+  .levels{display:grid;gap:12px;max-width:400px;margin:0 auto}
+  .lvl{display:flex;align-items:center;gap:12px;border:0;border-radius:16px;padding:14px 16px;cursor:pointer;text-align:left;color:#fff;
+    font:800 20px/1.1 "Nunito",sans-serif;background:var(--elf);box-shadow:0 4px 0 var(--elf2)}
+  .lvl.l1{background:#3d63c9;box-shadow:0 4px 0 #2a4596}
+  .lvl.l2{background:var(--red);box-shadow:0 4px 0 var(--red2)}
+  .lvl:active{transform:translateY(3px);box-shadow:none}
+  .lvl .st{color:var(--gold);font-size:18px;min-width:52px;letter-spacing:-2px}
+  .lvl .ln{flex:1}
+  .lvl small{display:block;font-size:11.5px;opacity:.9;margin-top:3px;letter-spacing:.02em}
+  .lvl .lc{background:#fff;color:var(--ink);border-radius:999px;padding:5px 9px;font-size:14px;white-space:nowrap}
+  .earn{display:inline-block;background:#fff;border-radius:999px;padding:8px 16px;font-weight:800;font-size:22px;box-shadow:0 3px 0 #e4ddca;margin:-8px 0 14px}
+  .gbtn.blue{background:#3d63c9;box-shadow:0 4px 0 #2a4596}
+  .wallet{text-align:center;font:800 30px/1 "Nunito",sans-serif;margin:4px 0 10px}
+  .pets{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .pet{background:#fff;border-radius:14px;padding:8px 6px 8px;text-align:center;box-shadow:0 3px 0 #e4ddca;display:flex;flex-direction:column;align-items:center;gap:4px}
+  .pet img{width:100%;aspect-ratio:100/112;filter:brightness(0) opacity(.18)}
+  .pet.has img{filter:none}
+  .pet b{font-size:13px}
+  .pet small{font-size:10.5px;font-weight:800;color:#7d8bb0;line-height:1.1;min-height:2.2em;display:flex;align-items:center}
+  .pet.buddy{box-shadow:inset 0 0 0 3px var(--gold),0 3px 0 #e4ddca;background:#fff9e8}
+  .pbtn{width:100%;border:0;border-radius:10px;padding:8px 4px;font:800 12px/1 "Nunito",sans-serif;background:#f0ece0;color:var(--ink);cursor:pointer}
+  .pbtn.buy{background:var(--elf);color:#fff;box-shadow:0 3px 0 var(--elf2)}
+  .pbtn.on{background:var(--gold)}
+  .pbtn.no{opacity:.7;cursor:default}
+  .bigelf{width:170px;display:block;margin:0 auto 10px}
+  .qword{text-align:center;font:800 clamp(26px,8vw,36px)/1.1 "Bricolage Grotesque",sans-serif;color:var(--elf2);background:#fff;border-radius:16px;padding:22px 10px;margin:0 auto 16px;max-width:380px;box-shadow:0 4px 0 #e4ddca}
+  .opts.pics{grid-template-columns:1fr 1fr}
+  .opts.pics .opt{aspect-ratio:1;padding:10px;display:flex;align-items:center;justify-content:center}
+  .opts.pics .opt svg{width:80%;height:80%}
+  .slot.fixed{background:#fff3cf;cursor:default}
+
+  .cheer{position:fixed;left:8px;bottom:8px;z-index:18;display:flex;align-items:flex-start;gap:2px;pointer-events:none;
+    transform:translateY(140%);transition:transform .35s cubic-bezier(.3,1.5,.5,1)}
+  .cheer.show{transform:translateY(0)}
+  .cheer img{width:92px;height:auto}
+  .cheer.show img{animation:hop .5s .25s ease-in-out 2}
+  .bub{position:relative;background:#fff;border-radius:16px;padding:9px 13px;font:800 17px/1.1 "Nunito",sans-serif;color:var(--elf2);
+    text-transform:uppercase;max-width:calc(100vw - 130px);box-shadow:0 4px 14px rgba(29,42,77,.18);margin-top:8px}
+  .winelf .bub{max-width:150px}
+  .bub::before{content:"";position:absolute;left:-7px;top:16px;border:8px solid transparent;border-right-color:#fff;border-left:0}
+  .winelf{display:flex;align-items:flex-start;justify-content:center;gap:4px;margin-bottom:6px}
+  .winelf .bigelf{width:150px;margin:0}
+  .bigelf.jump{animation:hop .6s ease-in-out 3}
+  @keyframes hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+  @media (prefers-reduced-motion: reduce){ .cheer.show img,.bigelf.jump{animation:none} }
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<main>
+  <div class="topbar">
+    <button class="pill coin" id="coinPill" aria-label="My coins and elves"><span id="coinIcon"></span> <span id="coinNum">0</span></button>
+    <button class="pill" id="gamesBtn">🎮 GAMES</button>
+    <button class="pill pets" id="petsBtn">🧝 ELVES</button>
+    <button class="pill app" id="appBtn">📲 APP</button>
+  </div>
+  <header>
+    <img class="hat" id="hatImg" alt="">
+    <div class="kicker">Advent calendar · 1–25 December</div>
+    <h1><span class="small">El Palau School</span><span class="elves">Elves</span></h1>
+    <p class="sub">Open a door every day and scratch to see what the elves did!</p>
+    <div class="status" id="status"></div>
+  </header>
+  <div class="band"></div>
+  <button class="testday" id="testday">
+    <img id="testImg" alt="">
+    <span><b>Practice door</b><small>Try the scratch card before December starts!</small></span>
+  </button>
+  <div class="grid" id="grid"></div>
+  <footer>El Palau School · Christmas 2026</footer>
+</main>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="card">
+    <button class="close" id="close" aria-label="Close">×</button>
+    <div class="day" id="mDay"></div>
+    <h2 id="mTitle"></h2>
+    <p class="hint" id="mHint"></p>
+    <div class="scratch" id="scratch"></div>
+    <div class="dots" id="dots"></div>
+    <div class="bar" id="bar"><i id="barFill"></i></div>
+  </div>
+</div>
+<div class="modal" id="appModal" role="dialog" aria-modal="true" aria-labelledby="appTitle">
+  <div class="card appcard">
+    <button class="close" id="appClose" aria-label="Close">×</button>
+    <h2 id="appTitle">GET THE APP</h2>
+    <div class="steps">
+      <div><b>ANDROID</b>Open this page in Chrome. Tap ⋮ and then "Install app" or "Add to Home screen".</div>
+      <div><b>IPHONE / IPAD</b>Open this page in Safari. Tap the share button and then "Add to Home Screen".</div>
+    </div>
+    <p class="appnote">The app updates by itself every time you open it.</p>
+  </div>
+</div>
+
+<div class="games" id="games" role="dialog" aria-modal="true" aria-labelledby="gTitle">
+  <canvas id="snow2" class="snow2"></canvas>
+  <div class="ghead">
+    <button id="gBack">‹ BACK</button>
+    <h2 id="gTitle">GAMES</h2>
+    <button id="gClose" class="home" aria-label="Back to the calendar">🎄 CALENDAR</button>
+  </div>
+  <div class="gbody" id="gBody"></div>
+</div>
+<canvas class="confetti" id="confetti"></canvas>
+
+<script src="elves.js"></script>
+<script>
+(function(){
+  const YEAR = 2026;
+
+  const WORDS = {
+    1:"elf", 2:"snowman", 3:"stocking", 4:"chimney", 5:"sleigh",
+    6:"reindeer", 7:"tinsel", 8:"wrapping paper", 9:"gingerbread", 10:"mistletoe",
+    11:"snowflake", 12:"ornament", 13:"candy cane", 14:"wreath", 15:"North Pole",
+    16:"mittens", 17:"jingle bells", 18:"hot chocolate", 19:"snowball", 20:"lights",
+    21:"Christmas tree", 22:"cookie jar", 23:"carol", 24:"Christmas Eve", 25:"presents"
+  };
+  const MAX_PHOTOS = 10;
+  const ORDER = [9,21,4,16,1,13,24,7,19,11,2,23,15,6,18,25,10,3,20,12,5,17,8,22,14];
+
+  let TEST = location.hash === "#test";
+  const LS_KEY = "palau-elves-opened";
+  function getOpened(){ try{ return JSON.parse(localStorage.getItem(LS_KEY)||"[]"); }catch(e){ return []; } }
+  function setOpened(d){ try{ const o=getOpened(); if(!o.includes(d)){o.push(d); localStorage.setItem(LS_KEY, JSON.stringify(o));} }catch(e){} }
+
+  const HAT_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">'+
+    '<path d="M18 92 Q36 20 96 16 Q80 40 92 92z" fill="#2f9e5b"/><path d="M58 40 Q72 26 92 20" stroke="#1f7342" stroke-width="4" fill="none" stroke-linecap="round"/>'+
+    '<rect x="10" y="86" width="90" height="20" rx="10" fill="#d8392f"/>'+
+    '<g fill="#fbf7ee">'+[22,36,50,64,78,92].map(x=>'<circle cx="'+(x-2)+'" cy="96" r="3.2"/>').join("")+'</g>'+
+    '<circle cx="98" cy="16" r="11" fill="#fbf7ee" stroke="#e3dccb" stroke-width="2"/></svg>';
+  const HAT_URL = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(HAT_SVG);
+
+  const C={r:"#d8392f",g:"#2f9e5b",go:"#f2b632",b:"#8a5530",sk:"#f6d2ae",w:"#ffffff",k:"#2a2420",bl:"#5aa6d6",ln:"#d9d2c3",nv:"#2a4596"};
+  const svg = inner => '<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'+inner+'</svg>';
+  const ICONS = {
+    1: `<path d="M18 36L7 29l9 12z" fill="${C.sk}"/><path d="M46 36l11-7-9 12z" fill="${C.sk}"/><circle cx="32" cy="39" r="15" fill="${C.sk}"/><path d="M15 31Q24 3 52 7q-8 9-2 24z" fill="${C.g}"/><circle cx="53" cy="7" r="5" fill="${C.w}" stroke="${C.ln}"/><rect x="14" y="27" width="36" height="7" rx="3.5" fill="${C.r}"/><circle cx="27" cy="40" r="1.9" fill="${C.k}"/><circle cx="37" cy="40" r="1.9" fill="${C.k}"/><path d="M27 46q5 4 10 0" stroke="${C.k}" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="22.5" cy="45" r="2.6" fill="#f3a7a0"/><circle cx="41.5" cy="45" r="2.6" fill="#f3a7a0"/>`,
+    2: `<circle cx="32" cy="45" r="14" fill="${C.w}" stroke="${C.ln}" stroke-width="2"/><circle cx="32" cy="24" r="10" fill="${C.w}" stroke="${C.ln}" stroke-width="2"/><rect x="24" y="5" width="16" height="10" fill="${C.k}"/><rect x="20" y="14" width="24" height="3" fill="${C.k}"/><circle cx="28.5" cy="22" r="1.5" fill="${C.k}"/><circle cx="35.5" cy="22" r="1.5" fill="${C.k}"/><path d="M32 25l9 2-9 2z" fill="#f08a24"/><path d="M22 32h20l-2 4H24z" fill="${C.r}"/><circle cx="32" cy="41" r="1.6" fill="${C.k}"/><circle cx="32" cy="48" r="1.6" fill="${C.k}"/>`,
+    3: `<path d="M22 14h22v22l8 10c4 5 0 12-6 12H32c-6 0-10-4-10-10z" fill="${C.r}"/><rect x="19" y="6" width="28" height="11" rx="3" fill="${C.w}" stroke="${C.ln}"/><path d="M26 24h12M26 30h12" stroke="${C.w}" stroke-width="2.5" stroke-dasharray="3 3"/><path d="M40 48a6 6 0 0 0 10 4" stroke="${C.g}" stroke-width="3" fill="none"/>`,
+    4: `<circle cx="26" cy="11" r="5" fill="#c8cdd6"/><circle cx="34" cy="6" r="4" fill="#d8dce3"/><rect x="17" y="26" width="30" height="34" fill="#b5462f"/><path d="M17 36h30M17 46h30M17 56h30M27 26v10M37 36v10M27 46v10M37 56v4" stroke="#e8c3a8" stroke-width="1.5"/><rect x="12" y="19" width="40" height="9" rx="2" fill="#8f3424"/><path d="M12 21q5-5 10-1q5-4 10 0q5-4 10 0q5-4 10 1v-2q0-3-3-3H15q-3 0-3 3z" fill="${C.w}"/>`,
+    5: `<path d="M10 18h10v14h22l8-10h6c0 12-6 22-18 22H18c-6 0-8-4-8-10z" fill="${C.r}"/><path d="M14 36h30" stroke="${C.go}" stroke-width="2.5"/><path d="M6 52h44c6 0 8-4 8-8" stroke="${C.go}" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M18 44v8M40 44v8" stroke="${C.go}" stroke-width="3"/><rect x="24" y="22" width="12" height="10" rx="2" fill="${C.g}"/><rect x="28" y="22" width="3" height="10" fill="${C.go}"/>`,
+    6: `<path d="M24 24L18 8M20 15l-8-3M21 18l-7 2M40 24l6-16M44 15l8-3M43 18l7 2" stroke="${C.b}" stroke-width="3" stroke-linecap="round" fill="none"/><ellipse cx="18" cy="28" rx="6" ry="3.5" fill="#9b6a3c" transform="rotate(-20 18 28)"/><ellipse cx="46" cy="28" rx="6" ry="3.5" fill="#9b6a3c" transform="rotate(20 46 28)"/><ellipse cx="32" cy="38" rx="13" ry="16" fill="#9b6a3c"/><ellipse cx="32" cy="46" rx="9" ry="8" fill="#c79a6a"/><circle cx="27" cy="34" r="2" fill="${C.k}"/><circle cx="37" cy="34" r="2" fill="${C.k}"/><circle cx="32" cy="45" r="5" fill="#e3261f"/><circle cx="30.5" cy="43.5" r="1.4" fill="#fff" opacity=".8"/>`,
+    7: `<path d="M4 20Q18 42 32 26T60 28" stroke="${C.go}" stroke-width="13" fill="none" stroke-dasharray="1.6 2.2"/><path d="M4 20Q18 42 32 26T60 28" stroke="#d89a1c" stroke-width="2.5" fill="none"/><path d="M4 40Q18 60 32 44T60 46" stroke="${C.r}" stroke-width="13" fill="none" stroke-dasharray="1.6 2.2"/><path d="M4 40Q18 60 32 44T60 46" stroke="#a5241c" stroke-width="2.5" fill="none"/>`,
+    8: `<rect x="13" y="25" width="34" height="31" fill="${C.r}"/>${[[19,31],[31,31],[43,31],[25,40],[37,40],[19,49],[31,49],[43,49]].map(([x,y])=>`<path d="M${x} ${y-3.5}l1 2.4 2.5.2-1.9 1.6.6 2.5-2.2-1.3-2.2 1.3.6-2.5-1.9-1.6 2.5-.2z" fill="${C.go}"/>`).join("")}<path d="M13 56l5-3 5 3 5-3 5 3 5-3 5 3 4-3v3z" fill="#fbf7ee"/><rect x="9" y="11" width="42" height="15" rx="2" fill="${C.r}"/><ellipse cx="51" cy="18.5" rx="4" ry="7.5" fill="#a5241c"/><ellipse cx="51" cy="18.5" rx="1.5" ry="2.8" fill="${C.w}"/><path d="M14 15h30" stroke="#f08a80" stroke-width="2" stroke-linecap="round"/>`,
+    9: `<path d="M32 6a9 9 0 0 1 9 9c0 3-1 5-3 7h10a5 5 0 0 1 0 10h-8v6l7 12a5 5 0 0 1-9 5l-6-10-6 10a5 5 0 0 1-9-5l7-12v-6h-8a5 5 0 0 1 0-10h10c-2-2-3-4-3-7a9 9 0 0 1 9-9z" fill="#b36b33"/><circle cx="29" cy="14" r="1.6" fill="${C.k}"/><circle cx="35" cy="14" r="1.6" fill="${C.k}"/><path d="M28 18q4 3 8 0" stroke="${C.w}" stroke-width="1.6" fill="none"/><circle cx="32" cy="28" r="2" fill="${C.r}"/><circle cx="32" cy="35" r="2" fill="${C.g}"/><path d="M18 26l3 2-3 2M46 26l-3 2 3 2" stroke="${C.w}" stroke-width="1.6" fill="none"/>`,
+    10:`<path d="M32 14V36" stroke="#3a7d4f" stroke-width="2.5"/><ellipse cx="22" cy="30" rx="11" ry="5" fill="${C.g}" transform="rotate(-35 22 30)"/><ellipse cx="42" cy="30" rx="11" ry="5" fill="#3a9a63" transform="rotate(35 42 30)"/><ellipse cx="22" cy="44" rx="10" ry="4.5" fill="#3a9a63" transform="rotate(-15 22 44)"/><ellipse cx="42" cy="44" rx="10" ry="4.5" fill="${C.g}" transform="rotate(15 42 44)"/><circle cx="32" cy="38" r="4" fill="${C.w}" stroke="${C.ln}"/><circle cx="27" cy="42" r="4" fill="${C.w}" stroke="${C.ln}"/><circle cx="37" cy="42" r="4" fill="${C.w}" stroke="${C.ln}"/><path d="M32 13c-9-8-16-1-9 3zM32 13c9-8 16-1 9 3z" fill="${C.r}"/><path d="M32 13l-5 9M32 13l5 9" stroke="${C.r}" stroke-width="3" stroke-linecap="round"/>`,
+    11:`<g stroke="${C.bl}" stroke-width="3.5" stroke-linecap="round" fill="none">${[0,60,120].map(a=>`<g transform="rotate(${a} 32 32)"><path d="M32 6V58M32 14l-6-6M32 14l6-6M32 50l-6 6M32 50l6 6"/></g>`).join("")}</g>`,
+    12:`<rect x="27" y="6" width="10" height="8" rx="2" fill="${C.go}"/><circle cx="32" cy="36" r="22" fill="${C.r}"/><path d="M11 32c7 4 14-4 21 0s14 4 21 0" stroke="${C.go}" stroke-width="3" fill="none"/><path d="M12 42c7 4 14-4 20 0s14 4 20 0" stroke="${C.w}" stroke-width="2.5" fill="none"/><ellipse cx="23" cy="25" rx="5" ry="3" fill="#fff" opacity=".5" transform="rotate(-30 23 25)"/>`,
+    13:`<path d="M38 58V22a10 10 0 0 0-20 0" stroke="${C.w}" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M38 58V22a10 10 0 0 0-20 0" stroke="${C.r}" stroke-width="9" fill="none" stroke-dasharray="5 6"/><path d="M38 58V22a10 10 0 0 0-20 0" stroke="${C.ln}" stroke-width="9" fill="none" stroke-linecap="round" opacity=".25"/>`,
+    14:`<circle cx="32" cy="32" r="19" fill="none" stroke="${C.g}" stroke-width="11"/><circle cx="32" cy="32" r="19" fill="none" stroke="#3a9a63" stroke-width="4" stroke-dasharray="4 7"/>${[[18,22],[46,24],[44,44],[20,44],[32,13]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3" fill="${C.r}"/>`).join("")}<path d="M32 52l-8 8M32 52l8 8" stroke="${C.r}" stroke-width="4" stroke-linecap="round"/><path d="M32 52c-10-6-12 2-8 4zM32 52c10-6 12 2 8 4z" fill="${C.r}"/>`,
+    15:`<ellipse cx="32" cy="58" rx="22" ry="4" fill="${C.w}" stroke="${C.ln}"/><rect x="28" y="12" width="8" height="46" fill="${C.w}" stroke="${C.ln}"/>${[16,26,36,46].map(y=>`<path d="M28 ${y+6}L36 ${y}v5l-8 6z" fill="${C.r}"/>`).join("")}<circle cx="32" cy="10" r="5.5" fill="${C.go}"/><path d="M38 20h16l5 6-5 6H38z" fill="${C.b}"/><text x="47" y="30" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="10" fill="${C.w}">N</text>`,
+    16: `<g transform="translate(-8 0)"><path d="M20 54V30c0-10 6-18 14-18s12 6 12 14v4l6-6c3-3 8 1 5 5L46 42v12z" fill="${C.r}"/><rect x="18" y="50" width="30" height="9" rx="3" fill="${C.w}" stroke="${C.ln}"/><path d="M24 30h16M24 37h16" stroke="${C.w}" stroke-width="2.5" stroke-dasharray="3 3"/></g>`,
+    17:`<path d="M24 16c-9 0-11 11-11 17l-4 9h30l-4-9c0-6-2-17-11-17z" fill="${C.go}"/><circle cx="24" cy="45" r="4" fill="#b8862a"/><path d="M42 20c-9 0-11 11-11 17l-4 9h30l-4-9c0-6-2-17-11-17z" fill="#f6c955"/><circle cx="42" cy="49" r="4" fill="#b8862a"/><path d="M24 16c3-8 12-8 18 4" stroke="${C.r}" stroke-width="3" fill="none"/><path d="M33 9c-6-6-12-2-8 2zM33 9c6-6 12-2 8 2z" fill="${C.r}"/><circle cx="33" cy="10" r="2.5" fill="#a5241c"/>`,
+    18: `<path d="M24 6c-4 5 4 7 0 12M34 6c-4 5 4 7 0 12" stroke="${C.ln}" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M12 24h34v22a10 10 0 0 1-10 10H22a10 10 0 0 1-10-10z" fill="${C.r}"/><path d="M46 29h4a7 7 0 0 1 0 14h-4" stroke="${C.r}" stroke-width="5" fill="none"/><ellipse cx="29" cy="24" rx="17" ry="4" fill="${C.b}"/><rect x="20" y="19" width="7" height="7" rx="2" fill="${C.w}"/><rect x="30" y="18" width="7" height="7" rx="2" fill="${C.w}"/>`,
+    19:`<circle cx="32" cy="34" r="20" fill="${C.w}" stroke="#bcd6e6" stroke-width="2.5"/><path d="M18 44a20 20 0 0 0 30 2a16 16 0 0 1-30-2z" fill="#d7ecf7"/>${[[24,26],[38,24],[30,36],[42,38],[22,40]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.6" fill="#bcd6e6"/>`).join("")}<path d="M6 22h8M4 30h7M8 38h5" stroke="#9cc4dd" stroke-width="2.5" stroke-linecap="round"/>`,
+    20:`<path d="M2 18q30 22 60 0" stroke="${C.g}" stroke-width="2.5" fill="none"/>${[[10,24,C.r],[22,31,C.go],[32,33,C.bl],[42,31,C.g],[54,24,C.r]].map(([x,y,c])=>`<rect x="${x-3}" y="${y-3}" width="6" height="5" fill="#555"/><path d="M${x} ${y+2}c-6 4-5 14 0 16 5-2 6-12 0-16z" fill="${c}"/>`).join("")}`,
+    21: `<path d="M32 8l18 22h-8l12 16H10l12-16h-8z" fill="${C.g}"/><rect x="28" y="46" width="8" height="10" fill="${C.b}"/><path d="M32 3l2 4.5 5 .5-3.8 3.3 1.1 4.9L32 13.7l-4.3 2.5 1.1-4.9L25 8l5-.5z" fill="${C.go}"/>${[[26,24,C.r],[38,22,C.go],[24,38,C.go],[40,36,C.r],[32,32,C.bl]].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="2.6" fill="${c}"/>`).join("")}<path d="M20 30q12 6 22-2M17 44q14 4 30-4" stroke="${C.w}" stroke-width="1.6" fill="none" opacity=".8"/>`,
+    22:`<rect x="14" y="20" width="36" height="38" rx="9" fill="#e3f1f9" stroke="#a9cfe4" stroke-width="2"/>${[[25,46,7],[39,42,7],[32,52,6]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#d9a35f" stroke="#b97f3e" stroke-width="1.5"/><circle cx="${x-2}" cy="${y-1}" r="1.3" fill="#5a3418"/><circle cx="${x+2}" cy="${y+2}" r="1.3" fill="#5a3418"/>`).join("")}<path d="M19 28v12" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".9"/><rect x="17" y="12" width="30" height="9" rx="3" fill="${C.r}"/><circle cx="32" cy="10" r="3.5" fill="${C.r}"/>`,
+    23:`<path d="M22 46V18l28-6v28" stroke="${C.nv}" stroke-width="3.5" fill="none"/><path d="M22 18l28-6v7l-28 6z" fill="${C.nv}"/><ellipse cx="17" cy="46" rx="7" ry="5" fill="${C.nv}" transform="rotate(-20 17 46)"/><ellipse cx="45" cy="40" rx="7" ry="5" fill="${C.nv}" transform="rotate(-20 45 40)"/><path d="M8 20l2 3 3.5.3-2.7 2.3.8 3.4L8 27.2 5.4 29l.8-3.4-2.7-2.3L7 23z" fill="${C.go}"/>`,
+    24:`<circle cx="32" cy="32" r="27" fill="${C.nv}"/><circle cx="42" cy="19" r="8" fill="${C.go}"/><circle cx="46" cy="16" r="7" fill="${C.nv}"/>${[[18,16],[28,12],[24,24],[52,30]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.4" fill="#fff"/>`).join("")}<path d="M10 50q22-8 44 0v4a27 27 0 0 1-44 0z" fill="${C.w}"/><rect x="20" y="38" width="20" height="13" fill="${C.b}"/><path d="M17 39L30 28l13 11z" fill="${C.r}"/><path d="M19 38L30 29l11 9" stroke="${C.w}" stroke-width="2" fill="none"/><rect x="24" y="42" width="6" height="6" fill="${C.go}"/>`,
+    25:`<rect x="8" y="30" width="30" height="26" rx="2" fill="${C.r}"/><rect x="6" y="25" width="34" height="8" rx="2" fill="#a3221d"/><rect x="20" y="25" width="6" height="31" fill="${C.go}"/><path d="M23 25c-6-9-15-5-9 0zM23 25c6-9 15-5 9 0z" fill="${C.go}"/><rect x="38" y="38" width="20" height="18" rx="2" fill="${C.g}"/><rect x="36" y="34" width="24" height="6" rx="2" fill="#1f7342"/><rect x="46" y="34" width="4" height="22" fill="${C.w}"/><path d="M48 34c-4-6-10-3-6 0zM48 34c4-6 10-3 6 0z" fill="${C.w}"/>`
+  };
+  document.getElementById("coinIcon").innerHTML = ELFKIT.COIN;
+  ELFKIT.setHat(HAT_URL);
+  document.getElementById("testImg").src = HAT_URL;
+
+  function today(){
+    try{
+      const p = new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Madrid",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
+      const g = t => +p.find(x=>x.type===t).value;
+      return {y:g("year"), m:g("month"), d:g("day")};
+    }catch(e){ const n=new Date(); return {y:n.getFullYear(), m:n.getMonth()+1, d:n.getDate()}; }
+  }
+  function unlockedUpTo(){
+    if (TEST) return 25;
+    const t = today();
+    if (t.y < YEAR || (t.y === YEAR && t.m < 12)) return 0;
+    if (t.y > YEAR) return 25;
+    return Math.min(t.d, 25);
+  }
+  function isToday(d){ const t=today(); return !TEST && t.y===YEAR && t.m===12 && t.d===d; }
+  const ord = n => n + ((n%100>=11&&n%100<=13)?"th":({1:"st",2:"nd",3:"rd"}[n%10]||"th"));
+  const pad = n => String(n).padStart(2,"0");
+  const photoUrl = (d,i) => "img/day-" + pad(d) + "-" + i + ".jpg";
+  const upper = s => s.toLocaleUpperCase("en");
+
+  const cache = {};
+  function loadPhotos(d){
+    if (cache[d]) return cache[d];
+    cache[d] = new Promise(resolve=>{
+      const found = [];
+      (function next(i){
+        if (i > MAX_PHOTOS) return resolve(found);
+        const img = new Image();
+        img.onload = ()=>{ found.push(img.src); next(i+1); };
+        img.onerror = ()=> resolve(found);
+        img.src = photoUrl(d,i);
+      })(1);
+    });
+    return cache[d];
+  }
+
+  const grid = document.getElementById("grid");
+  const status = document.getElementById("status");
+
+  function render(){
+    const up = unlockedUpTo();
+    const opened = getOpened();
+    const t = today();
+    if (TEST) status.textContent = "Test mode: every door is unlocked";
+    else if (up === 0){
+      const n = Math.round((Date.UTC(YEAR,11,1) - Date.UTC(t.y,t.m-1,t.d))/864e5);
+      status.textContent = n === 1 ? "The first door opens tomorrow!" : "The elves arrive in " + n + " days";
+    }
+    else if (t.y > YEAR || (t.m===12 && t.d>25)) status.textContent = "Merry Christmas! All the doors are open now";
+    else if (t.d===25) status.textContent = "Merry Christmas! Last door today";
+    else status.textContent = "Today is December " + ord(t.d);
+
+    grid.innerHTML = "";
+    ORDER.forEach(d=>{
+      const b = document.createElement("button");
+      b.className = "door";
+      b.innerHTML = '<span class="num">'+d+'</span><span class="medal">'+svg(ICONS[d])+'</span><span class="knob"></span>';
+      const w = document.createElement("span");
+      w.className = "word"; w.textContent = upper(WORDS[d]);
+      b.appendChild(w);
+      const unlocked = d <= up;
+      if (!unlocked){
+        b.classList.add("locked");
+        b.insertAdjacentHTML("beforeend",'<span class="lock">🔒</span>');
+        b.setAttribute("aria-label","December "+ord(d)+": "+WORDS[d]+", still locked");
+      } else {
+        if (isToday(d)) b.classList.add("today");
+        b.setAttribute("aria-label","December "+ord(d)+": "+WORDS[d]);
+        if (opened.includes(d)){
+          loadPhotos(d).then(list=>{
+            if (!list.length) return;
+            b.classList.add("opened");
+            b.style.backgroundImage = 'url("'+list[0]+'")';
+            if (list.length > 1) b.insertAdjacentHTML("beforeend",'<span class="count">×'+list.length+'</span>');
+          });
+        }
+      }
+      b.addEventListener("click", ()=> unlocked ? openDay(d) : nudge(b, d));
+      grid.appendChild(b);
+    });
+    fitWords();
+  }
+
+  function fitWords(){
+    grid.querySelectorAll(".word").forEach(w=>{
+      w.style.fontSize = "";
+      let fs = parseFloat(getComputedStyle(w).fontSize);
+      while (w.scrollWidth > w.clientWidth && fs > 6){ fs -= .5; w.style.fontSize = fs + "px"; }
+    });
+  }
+  addEventListener("resize", ()=> fitWords());
+  if (document.fonts) document.fonts.ready.then(()=> fitWords());
+
+  function nudge(b, d){
+    b.animate([{transform:"translateX(0)"},{transform:"translateX(-5px)"},{transform:"translateX(5px)"},{transform:"translateX(0)"}],{duration:280});
+    status.textContent = "December " + ord(d) + " is still locked. The elves are busy! 🤫";
+  }
+
+  const modal = document.getElementById("modal");
+  const box = document.getElementById("scratch");
+  const mDay = document.getElementById("mDay");
+  const mTitle = document.getElementById("mTitle");
+  const mHint = document.getElementById("mHint");
+  const dots = document.getElementById("dots");
+  const bar = document.getElementById("bar");
+  const barFill = document.getElementById("barFill");
+  document.getElementById("close").onclick = closeModal;
+  modal.addEventListener("click", e=>{ if(e.target===modal) closeModal(); });
+  document.addEventListener("keydown", e=>{
+    if (!modal.classList.contains("show")) return;
+    if (e.key==="Escape") closeModal();
+    if (e.key==="ArrowRight") go(1);
+    if (e.key==="ArrowLeft") go(-1);
+  });
+
+  let cur = 0, total = 0, session = 0;
+  function closeModal(){ session++; modal.classList.remove("show"); box.innerHTML=""; dots.innerHTML=""; render(); }
+
+  function openDay(d){
+    const my = ++session;
+    mDay.textContent = d === 0 ? "Practice door" : "December " + ord(d);
+    mTitle.textContent = d === 0 ? "ELF" : upper(WORDS[d]);
+    box.innerHTML = ""; dots.innerHTML = ""; box.className = "scratch";
+    mHint.textContent = "Looking for the elves…";
+    bar.style.visibility = "hidden";
+    modal.classList.add("show");
+
+    const getList = d === 0 ? Promise.resolve([HAT_URL]) : loadPhotos(d);
+    getList.then(list=>{
+      if (my !== session) return;
+      total = list.length; cur = 0;
+      if (!total){
+        box.appendChild(placeholder());
+      } else {
+        const strip = document.createElement("div");
+        strip.className = "slides"; strip.id = "slides";
+        list.forEach((src,i)=>{ const im=new Image(); im.src=src; im.alt="What the elves did, photo "+(i+1); im.draggable=false; strip.appendChild(im); });
+        box.appendChild(strip);
+        if (total > 1){
+          box.classList.add("multi");
+          box.insertAdjacentHTML("beforeend",'<button class="nav prev" aria-label="Previous photo">‹</button><button class="nav next" aria-label="Next photo">›</button><span class="counter"></span>');
+          box.querySelector(".prev").onclick = ()=>go(-1);
+          box.querySelector(".next").onclick = ()=>go(1);
+          for (let i=0;i<total;i++) dots.appendChild(document.createElement("i"));
+          swipe(strip);
+        }
+        go(0);
+      }
+      const already = d !== 0 && total && getOpened().includes(d);
+      if (already){
+        box.classList.add("revealed");
+        mHint.textContent = total > 1 ? "Swipe to see all " + total + " photos" : "You've already opened this door";
+        return;
+      }
+      mHint.textContent = "Scratch with your finger!";
+      bar.style.visibility = "visible";
+      barFill.style.width = "0";
+      requestAnimationFrame(()=> makeScratch(d));
+    });
+  }
+
+  function go(step){
+    const strip = document.getElementById("slides");
+    if (!strip || !total) return;
+    cur = Math.max(0, Math.min(total-1, cur+step));
+    strip.style.transform = "translateX(" + (-100*cur) + "%)";
+    const c = box.querySelector(".counter"); if (c) c.textContent = (cur+1) + " / " + total;
+    [...dots.children].forEach((el,i)=> el.classList.toggle("on", i===cur));
+  }
+
+  function swipe(el){
+    let x0 = null;
+    el.addEventListener("pointerdown", e=>{ x0 = e.clientX; });
+    el.addEventListener("pointerup", e=>{
+      if (x0 === null || !box.classList.contains("revealed")) return;
+      const dx = e.clientX - x0; x0 = null;
+      if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1);
+    });
+  }
+
+  function placeholder(){
+    const el = document.createElement("div");
+    el.className = "ph";
+    el.innerHTML = '<img src="'+HAT_URL+'" alt=""><b>The elves are hiding</b><span>No photos yet. Come back a bit later!</span>';
+    return el;
+  }
+
+  function makeScratch(d){
+    const c = document.createElement("canvas");
+    box.appendChild(c);
+    const r = box.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio||1, 2);
+    c.width = Math.round(r.width*dpr); c.height = Math.round(r.height*dpr);
+    const ctx = c.getContext("2d");
+    ctx.scale(dpr,dpr);
+    const W=r.width, H=r.height;
+
+    ctx.save();
+    ctx.translate(W/2,H/2); ctx.rotate(-Math.PI/4); ctx.translate(-H,-H);
+    const cols = ["#d8392f","#fbf7ee","#2f9e5b","#fbf7ee"];
+    for (let i=0, x=0; x<H*2+W; i++, x+=26){ ctx.fillStyle = cols[i%4]; ctx.fillRect(x,0,26,H*2+W); }
+    ctx.restore();
+    const lw = W*.74, lh = H*.3, lx=(W-lw)/2, ly=H*.33;
+    ctx.fillStyle = "#fbf7ee"; ctx.strokeStyle = "#f2b632"; ctx.lineWidth = 4;
+    roundRect(ctx,lx,ly,lw,lh,14); ctx.fill(); ctx.stroke();
+    ctx.textAlign = "center"; ctx.fillStyle = "#1f7342";
+    ctx.font = '800 '+Math.round(W*.16)+'px "Bricolage Grotesque", sans-serif';
+    ctx.fillText(d === 0 ? "?" : d, W/2, ly+lh*.55);
+    ctx.font = '800 '+Math.round(W*.055)+'px Nunito, sans-serif';
+    ctx.fillStyle = "#a5241c";
+    ctx.fillText("SCRATCH ME!", W/2, ly+lh*.85);
+
+    ctx.globalCompositeOperation = "destination-out";
+    const brush = Math.max(22, W*.08);
+    let down=false, last=null, moves=0, done=false;
+
+    function pos(e){ const b=c.getBoundingClientRect(); return {x:e.clientX-b.left, y:e.clientY-b.top}; }
+    function scratchTo(p){
+      ctx.lineWidth = brush*2; ctx.lineCap="round"; ctx.lineJoin="round";
+      if (last){ ctx.beginPath(); ctx.moveTo(last.x,last.y); ctx.lineTo(p.x,p.y); ctx.stroke(); }
+      ctx.beginPath(); ctx.arc(p.x,p.y,brush,0,Math.PI*2); ctx.fill();
+      last = p;
+      if (++moves % 6 === 0) check();
+    }
+    function check(){
+      const data = ctx.getImageData(0,0,c.width,c.height).data;
+      let clear=0, n=0;
+      for(let i=3;i<data.length;i+=4*16){ n++; if(data[i]<40) clear++; }
+      const pct = clear/n;
+      barFill.style.width = Math.min(100, Math.round(pct/0.85*100)) + "%";
+      if (pct > 0.85 && !done){
+        done = true; c.classList.add("done");
+        barFill.style.width = "100%";
+        setTimeout(()=>{ bar.style.visibility = "hidden"; }, 500);
+        if (total){
+          box.classList.add("revealed");
+          if (d !== 0){ setOpened(d); ELFKIT.add(5); }
+          mHint.innerHTML = d === 0 ? "It works! See you on December 1st 🎄"
+            : (total > 1 ? "Look what they did! Swipe to see all " + total + " photos" : "Look what the elves did!") + " &nbsp;<b>+5 " + ELFKIT.COIN + "</b>";
+          confetti();
+        } else mHint.textContent = "No photos for this day yet";
+      }
+    }
+    c.addEventListener("pointerdown", e=>{ down=true; last=null; c.setPointerCapture(e.pointerId); scratchTo(pos(e)); });
+    c.addEventListener("pointermove", e=>{ if(down) scratchTo(pos(e)); });
+    const upFn = ()=>{ down=false; last=null; check(); };
+    c.addEventListener("pointerup", upFn); c.addEventListener("pointercancel", upFn);
+  }
+
+  function roundRect(ctx,x,y,w,h,r){
+    ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
+    ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath();
+  }
+
+  function confetti(){
+    const cv = document.getElementById("confetti"), cx = cv.getContext("2d");
+    cv.width = innerWidth; cv.height = innerHeight;
+    const cols = ["#d8392f","#2f9e5b","#f2b632","#fbf7ee","#3d63c9"];
+    const ps = Array.from({length:130},()=>({x:innerWidth/2,y:innerHeight*.4,vx:(Math.random()-.5)*12,vy:-Math.random()*12-4,
+      s:4+Math.random()*6,c:cols[Math.random()*cols.length|0],r:Math.random()*6,vr:(Math.random()-.5)*.3}));
+    let f=0;
+    (function tick(){
+      cx.clearRect(0,0,cv.width,cv.height);
+      ps.forEach(p=>{ p.vy+=.35; p.x+=p.vx; p.y+=p.vy; p.r+=p.vr;
+        cx.save(); cx.translate(p.x,p.y); cx.rotate(p.r); cx.fillStyle=p.c; cx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2); cx.restore(); });
+      if (++f < 140) requestAnimationFrame(tick); else cx.clearRect(0,0,cv.width,cv.height);
+    })();
+  }
+
+  (function snow(){
+    const cvs = [document.getElementById("snow"), document.getElementById("snow2")];
+    const cxs = cvs.map(c=>c.getContext("2d"));
+    let flakes=[], W=0, H=0;
+    function size(){
+      W = innerWidth; H = innerHeight;
+      cvs.forEach(c=>{ c.width = W; c.height = H; });
+      flakes = Array.from({length:Math.round(W/9)},()=>({x:Math.random()*W,y:Math.random()*H,r:1.2+Math.random()*3.3,v:.4+Math.random()*1.1,w:Math.random()*6,a:.45+Math.random()*.45}));
+    }
+    size(); addEventListener("resize", size);
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    function draw(cx){
+      cx.clearRect(0,0,W,H);
+      flakes.forEach(f=>{
+        cx.beginPath(); cx.arc(f.x,f.y,f.r,0,Math.PI*2);
+        cx.fillStyle = "rgba(255,255,255,"+f.a+")"; cx.fill();
+        cx.lineWidth = .8; cx.strokeStyle = "rgba(120,165,205,"+(f.a*.55)+")"; cx.stroke();
+      });
+    }
+    (function tick(){
+      if (!reduce) flakes.forEach(f=>{ f.y+=f.v; f.w+=.012; f.x+=Math.sin(f.w)*.4; if(f.y>H+5){f.y=-5;f.x=Math.random()*W;} });
+      const gamesOpen = document.getElementById("games").classList.contains("show");
+      draw(cxs[gamesOpen ? 1 : 0]);
+      if (!reduce) requestAnimationFrame(tick);
+    })();
+  })();
+
+  document.getElementById("testday").addEventListener("click", ()=>openDay(0));
+  addEventListener("hashchange", ()=>{ TEST = location.hash === "#test"; render(); });
+  render();
+
+  const appBtn = document.getElementById("appBtn");
+  const appModal = document.getElementById("appModal");
+  let installEvt = null;
+  const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  if (standalone) appBtn.style.display = "none";
+  addEventListener("beforeinstallprompt", e=>{ e.preventDefault(); installEvt = e; });
+  addEventListener("appinstalled", ()=>{ appBtn.style.display = "none"; });
+  appBtn.addEventListener("click", ()=>{
+    if (installEvt){ installEvt.prompt(); installEvt.userChoice.finally(()=>{ installEvt = null; }); return; }
+    appModal.classList.add("show");
+  });
+  document.getElementById("appClose").onclick = ()=> appModal.classList.remove("show");
+  appModal.addEventListener("click", e=>{ if(e.target===appModal) appModal.classList.remove("show"); });
+  if ("serviceWorker" in navigator){
+    addEventListener("load", ()=>{
+      navigator.serviceWorker.register("sw.js", {updateViaCache:"none"}).then(r=>r.update()).catch(()=>{});
+    });
+  }
+
+  window.ELVES = { ICONS, WORDS, svg, confetti };
+})();
+</script>
+<script src="games.js"></script>
+</body>
+</html>
