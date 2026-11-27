@@ -203,7 +203,7 @@
     const AB = "ABCDEFGHIJKLMNOPRSTUVWY";
     for (let r=0;r<N;r++) for (let c=0;c<N;c++) if (!grid[r][c]) grid[r][c] = AB[Math.random()*AB.length|0];
 
-    body.insertAdjacentHTML("beforeend", '<p class="ginfo">' + (lv === 2 ? "FIND THE WORDS FOR THESE PICTURES. TAP THE FIRST LETTER, THEN THE LAST LETTER" : "TAP THE FIRST LETTER, THEN THE LAST LETTER") + '</p><div class="ws" style="grid-template-columns:repeat('+N+',1fr)"></div><div class="wlist"></div>');
+    body.insertAdjacentHTML("beforeend", '<p class="ginfo">' + (lv === 2 ? "FIND THE WORDS FOR THESE PICTURES. TAP ALL THE LETTERS IN ORDER" : "TAP ALL THE LETTERS OF THE WORD IN ORDER") + '</p><div class="ws" style="grid-template-columns:repeat('+N+',1fr)"></div><div class="wlist"></div>');
     const ws = body.querySelector(".ws"), list = body.querySelector(".wlist");
     const cellEls = [];
     grid.flat().forEach((ch,i)=>{
@@ -219,22 +219,41 @@
       el.innerHTML = icon(p.d) + '<span>' + (lv === 2 ? "? ? ?" : p.word) + '</span>';
       p.el = el; list.appendChild(el);
     });
-    let first = null;
+    let sel = [], busy = false;
+    const rc = i => [Math.floor(i / N), i % N];
+    function clearSel(){ sel.forEach(c=>cellEls[c].classList.remove("sel")); sel = []; }
     function tap(i){
-      if (first === null){ first = i; cellEls[i].classList.add("sel"); return; }
-      const a = first; first = null;
-      cellEls[a].classList.remove("sel");
-      if (a === i) return;
-      const p = placed.find(p=>!p.found && (
-        (p.cells[0]===a && p.cells[p.cells.length-1]===i) || (p.cells[0]===i && p.cells[p.cells.length-1]===a)));
+      if (busy) return;
+      if (sel.length && sel[sel.length-1] === i){ cellEls[i].classList.remove("sel"); sel.pop(); return; }
+      if (sel.length){
+        const [r0,c0] = rc(sel[sel.length-1]), [r1,c1] = rc(i);
+        const dr = r1 - r0, dc = c1 - c0;
+        let ok = Math.abs(dr) <= 1 && Math.abs(dc) <= 1 && !sel.includes(i);
+        if (ok && sel.length >= 2){
+          const [a0,b0] = rc(sel[0]), [a1,b1] = rc(sel[1]);
+          ok = dr === a1 - a0 && dc === b1 - b0;
+        }
+        if (!ok) clearSel();
+      }
+      sel.push(i);
+      cellEls[i].classList.add("sel");
+      const open = placed.filter(p=>!p.found);
+      const p = open.find(p=>p.cells.length === sel.length && p.cells.every((c,k)=>c === sel[k]));
       if (p){
+        clearSel();
         p.found = true;
         p.el.classList.add("found");
         p.el.querySelector("span").textContent = p.word;
         p.cells.forEach(c=>cellEls[c].classList.add("ok"));
         if (placed.every(x=>x.found)) setTimeout(()=>done("YOU FOUND ALL THE WORDS!", 11), 900);
         else cheer();
-      } else shake(cellEls[i]);
+        return;
+      }
+      if (sel.length > 1 && !open.some(p=>sel.every((c,k)=>p.cells[k] === c))){
+        busy = true;
+        sel.forEach(c=>shake(cellEls[c]));
+        setTimeout(()=>{ clearSel(); busy = false; }, 450);
+      }
     }
   }
 
