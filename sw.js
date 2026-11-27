@@ -1,4 +1,4 @@
-const CACHE = "palau-elves-v3";
+const CACHE = "palau-elves-v4";
 const CORE = ["./", "./index.html", "./elves.js", "./games.js", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", e=>{

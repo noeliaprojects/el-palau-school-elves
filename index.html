@@ -84,12 +84,6 @@
   .door.opened .knob{display:none}
   .door .count{position:absolute;top:22%;right:8%;font:800 10px/1 "Nunito";background:rgba(0,0,0,.55);padding:3px 5px;border-radius:99px}
 
-  .testday{display:flex;align-items:center;gap:14px;width:100%;margin-top:24px;padding:12px 16px;border:2px dashed var(--gold);
-    border-radius:14px;cursor:pointer;text-align:left;color:var(--ink);background:#fff;font-family:"Nunito",sans-serif;box-shadow:0 3px 10px rgba(29,42,77,.08)}
-  .testday:active{transform:translateY(2px)}
-  .testday img{flex:0 0 52px;width:52px;height:52px}
-  .testday b{display:block;font:800 20px/1.1 "Bricolage Grotesque",sans-serif}
-  .testday small{display:block;font-size:13.5px;color:#4b5b85;margin-top:3px}
   footer{text-align:center;margin-top:26px;font-size:13px;color:#7d8bb0}
 
   .modal{position:fixed;inset:0;z-index:10;background:rgba(29,42,77,.55);backdrop-filter:blur(4px);
@@ -278,10 +272,6 @@
     <div class="status" id="status"></div>
   </header>
   <div class="band"></div>
-  <button class="testday" id="testday">
-    <img id="testImg" alt="">
-    <span><b>Practice door</b><small>Try the scratch card before December starts!</small></span>
-  </button>
   <div class="grid" id="grid"></div>
   <footer>El Palau School · Christmas 2026</footer>
 </main>
@@ -378,7 +368,6 @@
   };
   document.getElementById("coinIcon").innerHTML = ELFKIT.COIN;
   ELFKIT.setHat(HAT_URL);
-  document.getElementById("testImg").src = HAT_URL;
 
   function today(){
     try{
@@ -500,14 +489,14 @@
 
   function openDay(d){
     const my = ++session;
-    mDay.textContent = d === 0 ? "Practice door" : "December " + ord(d);
-    mTitle.textContent = d === 0 ? "ELF" : upper(WORDS[d]);
+    mDay.textContent = "December " + ord(d);
+    mTitle.textContent = upper(WORDS[d]);
     box.innerHTML = ""; dots.innerHTML = ""; box.className = "scratch";
     mHint.textContent = "Looking for the elves…";
     bar.style.visibility = "hidden";
     modal.classList.add("show");
 
-    const getList = d === 0 ? Promise.resolve([HAT_URL]) : loadPhotos(d);
+    const getList = loadPhotos(d);
     getList.then(list=>{
       if (my !== session) return;
       total = list.length; cur = 0;
@@ -528,7 +517,7 @@
         }
         go(0);
       }
-      const already = d !== 0 && total && getOpened().includes(d);
+      const already = total && getOpened().includes(d);
       if (already){
         box.classList.add("revealed");
         mHint.textContent = total > 1 ? "Swipe to see all " + total + " photos" : "You've already opened this door";
@@ -587,7 +576,7 @@
     roundRect(ctx,lx,ly,lw,lh,14); ctx.fill(); ctx.stroke();
     ctx.textAlign = "center"; ctx.fillStyle = "#1f7342";
     ctx.font = '800 '+Math.round(W*.16)+'px "Bricolage Grotesque", sans-serif';
-    ctx.fillText(d === 0 ? "?" : d, W/2, ly+lh*.55);
+    ctx.fillText(d, W/2, ly+lh*.55);
     ctx.font = '800 '+Math.round(W*.055)+'px Nunito, sans-serif';
     ctx.fillStyle = "#a5241c";
     ctx.fillText("SCRATCH ME!", W/2, ly+lh*.85);
@@ -616,9 +605,8 @@
         setTimeout(()=>{ bar.style.visibility = "hidden"; }, 500);
         if (total){
           box.classList.add("revealed");
-          if (d !== 0){ setOpened(d); ELFKIT.add(5); }
-          mHint.innerHTML = d === 0 ? "It works! See you on December 1st 🎄"
-            : (total > 1 ? "Look what they did! Swipe to see all " + total + " photos" : "Look what the elves did!") + " &nbsp;<b>+5 " + ELFKIT.COIN + "</b>";
+          setOpened(d); ELFKIT.add(5);
+          mHint.innerHTML = (total > 1 ? "Look what they did! Swipe to see all " + total + " photos" : "Look what the elves did!") + " &nbsp;<b>+5 " + ELFKIT.COIN + "</b>";
           confetti();
         } else mHint.textContent = "No photos for this day yet";
       }
@@ -656,10 +644,9 @@
     function size(){
       W = innerWidth; H = innerHeight;
       cvs.forEach(c=>{ c.width = W; c.height = H; });
-      flakes = Array.from({length:Math.round(W/9)},()=>({x:Math.random()*W,y:Math.random()*H,r:1.2+Math.random()*3.3,v:.4+Math.random()*1.1,w:Math.random()*6,a:.45+Math.random()*.45}));
+      flakes = Array.from({length:Math.round(W/9)},()=>({x:Math.random()*W,y:Math.random()*H,r:1.2+Math.random()*3.3,v:.7+Math.random()*1.4,w:Math.random()*6,s:.01+Math.random()*.02,a:.45+Math.random()*.45}));
     }
     size(); addEventListener("resize", size);
-    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     function draw(cx){
       cx.clearRect(0,0,W,H);
       flakes.forEach(f=>{
@@ -669,14 +656,13 @@
       });
     }
     (function tick(){
-      if (!reduce) flakes.forEach(f=>{ f.y+=f.v; f.w+=.012; f.x+=Math.sin(f.w)*.4; if(f.y>H+5){f.y=-5;f.x=Math.random()*W;} });
+      flakes.forEach(f=>{ f.y+=f.v; f.w+=f.s; f.x+=Math.sin(f.w)*.8+.25; if(f.y>H+5){f.y=-5;f.x=Math.random()*W;} if(f.x>W+5) f.x=-5; });
       const gamesOpen = document.getElementById("games").classList.contains("show");
       draw(cxs[gamesOpen ? 1 : 0]);
-      if (!reduce) requestAnimationFrame(tick);
+      requestAnimationFrame(tick);
     })();
   })();
 
-  document.getElementById("testday").addEventListener("click", ()=>openDay(0));
   addEventListener("hashchange", ()=>{ TEST = location.hash === "#test"; render(); });
   render();
 
