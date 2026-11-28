@@ -1,5 +1,5 @@
-const CACHE = "palau-elves-v13";
-const CORE = ["./", "./index.html", "./wardrobe.js", "./elves.js", "./readings.js", "./postcards.js", "./games.js", "./fonts/nunito-latin-500-normal.woff2", "./fonts/nunito-latin-700-normal.woff2", "./fonts/nunito-latin-800-normal.woff2", "./fonts/bricolage-grotesque-latin-500-normal.woff2", "./fonts/bricolage-grotesque-latin-800-normal.woff2", "./manifest.json", "./icon-192.png", "./icon-512.png"];
+const CACHE = "palau-elves-v14";
+const CORE = ["./", "./index.html", "./qrcode.js", "./wardrobe.js", "./elves.js", "./readings.js", "./postcards.js", "./games.js", "./fonts/nunito-latin-500-normal.woff2", "./fonts/nunito-latin-700-normal.woff2", "./fonts/nunito-latin-800-normal.woff2", "./fonts/bricolage-grotesque-latin-500-normal.woff2", "./fonts/bricolage-grotesque-latin-800-normal.woff2", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", e=>{
   self.skipWaiting();
