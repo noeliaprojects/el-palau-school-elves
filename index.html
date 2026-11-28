@@ -126,6 +126,8 @@
   .pill{border:0;border-radius:999px;padding:8px 11px;white-space:nowrap;font:800 13px/1 "Nunito",sans-serif;letter-spacing:.03em;color:#fff;cursor:pointer;
     background:var(--elf);box-shadow:0 3px 0 var(--elf2)}
   .pill.app{background:var(--red);box-shadow:0 3px 0 var(--red2)}
+  .pill.app.getapp{width:auto;padding:10px 16px;font-size:14px;margin:0 0 10px;display:flex}
+  .pill.app.getapp[hidden]{display:none}
   .pill.pets{background:#3d63c9;box-shadow:0 3px 0 #2a4596}
   .pill:not(.coin){width:clamp(72px,22vw,96px);text-align:center;padding-left:4px;padding-right:4px}
   .pill.coin{margin-right:auto;background:#fff;color:var(--ink);box-shadow:0 3px 0 #e4ddca;font-size:15px}
@@ -399,6 +401,7 @@
 <body>
 <canvas id="snow"></canvas>
 <main>
+  <button class="pill app getapp" id="appBtn" hidden>📲 GET THE APP</button>
   <div class="topbar">
     <button class="pill coin" id="coinPill" aria-label="My coins and elves"><span id="coinIcon"></span> <span id="coinNum">0</span></button>
     <button class="pill" id="gamesBtn">🎮 GAMES</button>
@@ -414,7 +417,7 @@
   </header>
   <div class="band"></div>
   <div class="grid" id="grid"></div>
-  <footer>El Palau School · Christmas 2026<br><button class="privlink" id="shareBtn">🔗 Share</button> <button class="privlink" id="appBtn" hidden>📲 Get the app</button> <button class="privlink" id="privBtn">🍪 Privacy &amp; cookies</button></footer>
+  <footer>El Palau School · Christmas 2026<br><button class="privlink" id="shareBtn">🔗 Share</button> <button class="privlink" id="privBtn">🍪 Privacy &amp; cookies</button></footer>
 </main>
 
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
