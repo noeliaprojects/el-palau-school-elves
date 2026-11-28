@@ -82,7 +82,7 @@
   @keyframes wiggle{0%,100%{transform:rotate(0)}10%{transform:rotate(-3deg)}20%{transform:rotate(3deg)}30%{transform:rotate(0)}}
   .door.opened{background-size:cover;background-position:center}
   .door.opened .num{top:6%;text-shadow:0 1px 4px rgba(0,0,0,.8)}
-  .door.opened .medal{display:none}
+  .door.opened .medal,.door.opened .word{display:none}
   .door.opened .knob{display:none}
   .door .count{position:absolute;top:22%;right:8%;font:800 10px/1 "Nunito";background:rgba(0,0,0,.55);padding:3px 5px;border-radius:99px}
 
@@ -665,6 +665,7 @@
     const my = ++session;
     mDay.textContent = "December " + ord(d);
     mTitle.textContent = upper(WORDS[d]);
+    mTitle.hidden = false;
     box.innerHTML = ""; dots.innerHTML = ""; box.className = "scratch";
     mHint.textContent = "Looking for the elves…";
     bar.style.visibility = "hidden";
@@ -694,6 +695,7 @@
       const already = total && getOpened().includes(d);
       if (already){
         box.classList.add("revealed");
+        mTitle.hidden = true;
         mHint.textContent = total > 1 ? "Swipe to see all " + total + " photos" : "You've already opened this door";
         return;
       }
@@ -779,6 +781,7 @@
         setTimeout(()=>{ bar.style.visibility = "hidden"; }, 500);
         if (total){
           box.classList.add("revealed");
+          mTitle.hidden = true;
           setOpened(d); ELFKIT.add(5);
           mHint.innerHTML = (total > 1 ? "Look what they did! Swipe to see all " + total + " photos" : "Look what the elves did!") + " &nbsp;<b>+5 " + ELFKIT.COIN + "</b>";
           confetti();
