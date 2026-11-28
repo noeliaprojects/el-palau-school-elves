@@ -71,7 +71,7 @@
     bar.className = "coinbar";
     bar.innerHTML = '<span class="cb">' + C(K.coins()) + '</span>';
     const b = document.createElement("button");
-    b.className = "cbtn"; b.textContent = "🧝 MY ELVES";
+    b.className = "cbtn"; b.innerHTML = K.HAT + " MY ELVES";
     b.onclick = ()=> shop(menu);
     bar.appendChild(b);
     return bar;
@@ -137,9 +137,9 @@
         ? '<p class="ginfo">'+left+' MORE COINS FOR '+next.name+'!</p>'
         : '<p class="ginfo">YOU CAN BUY A NEW ELF!</p>');
     }
-    const mk = (txt, cls, fn)=>{ const b=document.createElement("button"); b.className="gbtn "+cls; b.textContent=txt; b.onclick=fn; w.appendChild(b); };
+    const mk = (txt, cls, fn)=>{ const b=document.createElement("button"); b.className="gbtn "+cls; b.innerHTML=txt; b.onclick=fn; w.appendChild(b); };
     mk("PLAY AGAIN", "", ()=>play(g, lv));
-    mk("🧝 MY ELVES", "blue", ()=>shop(()=>levels(g)));
+    mk(K.HAT + " MY ELVES", "blue", ()=>shop(()=>levels(g)));
     mk("MORE GAMES", "alt", menu);
   }
 

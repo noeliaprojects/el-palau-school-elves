@@ -3,6 +3,7 @@
   const get = (k, def)=>{ try{ const v = localStorage.getItem(k); return v === null ? def : JSON.parse(v); }catch(e){ return def; } };
   const set = (k, v)=>{ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} };
 
+  const HAT = '<svg class="ci hat-ic" viewBox="0 0 120 120" aria-hidden="true"><path d="M18 92Q36 20 96 16Q80 40 92 92z" fill="#2f9e5b"/><rect x="10" y="86" width="90" height="20" rx="10" fill="#d8392f"/><circle cx="98" cy="16" r="12" fill="#fbf7ee"/></svg>';
   const COIN = '<svg class="ci" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.5" fill="#f2b632" stroke="#c48f1c" stroke-width="2"/><path d="M10 5l1.5 3 3.3.4-2.4 2.3.6 3.3L10 12.4 7 14l.6-3.3-2.4-2.3 3.3-.4z" fill="#fff6d6"/></svg>';
 
   function elfSVG(o){
@@ -74,7 +75,7 @@
   let defaultHat = "";
   const listeners = [];
   const K = {
-    COIN, PETS, elfSVG,
+    COIN, HAT, PETS, elfSVG,
     elfURL: p => "data:image/svg+xml;charset=utf-8," + encodeURIComponent(elfSVG(p)),
     coins: ()=> get(K_COINS, 0),
     owned: ()=> get(K_PETS, []),
