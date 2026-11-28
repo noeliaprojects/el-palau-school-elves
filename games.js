@@ -16,9 +16,11 @@
   cheerEl.innerHTML = '<img alt=""><span class="bub"></span>';
   document.body.appendChild(cheerEl);
   let cheerT = null, lastPraise = "";
+  const SNOWMAN = { id:"snowman", name:"SNOWMAN", ink:"#2f7fb5", say:["WELL DONE!","GREAT JOB!","SUPER!","YOU'RE A STAR!"],
+    url:"data:image/svg+xml;charset=utf-8," + encodeURIComponent(E.svg(E.ICONS[2])) };
+  const elfImg = el => el.url || K.elfURL(el);
   function cheerElf(){
-    const mine = K.PETS.find(p=>p.id===K.buddy());
-    return mine || K.PETS[Math.random()*K.PETS.length|0];
+    return K.PETS.find(p=>p.id===K.buddy()) || SNOWMAN;
   }
   function phrase(el){
     const list = (el && el.say) || PRAISE;
@@ -29,7 +31,7 @@
   function cheer(){
     const el = cheerElf();
     const w = phrase(el);
-    cheerEl.querySelector("img").src = K.elfURL(el);
+    cheerEl.querySelector("img").src = elfImg(el);
     const bub = cheerEl.querySelector(".bub");
     bub.textContent = w;
     bub.style.color = el.ink || "";
@@ -82,7 +84,8 @@
     { name:"MEMORY",         ic:25, fn:memory,     lv:["4 PAIRS OF PICTURES","6 PAIRS: PICTURE + WORD","10 PAIRS: PICTURE + WORD"] },
     { name:"MIXED-UP WORDS", ic:9,  fn:scramble,   lv:["SHORT WORDS + FIRST LETTER","LONGER WORDS","LONG WORDS, NO PICTURE, EXTRA LETTERS"] },
     { name:"WHAT IS IT?",    ic:1,  fn:quiz,       lv:["3 ANSWERS","4 ANSWERS","READ THE WORD, 6 PICTURES, BEAT THE CLOCK"] },
-    { name:"HANGMAN",        ic:2,  fn:hangman,    lv:["SHORT WORDS + PICTURE","LONGER WORDS + PICTURE","LONG WORDS, NO PICTURE, 5 TRIES"] }
+    { name:"HANGMAN",        ic:2,  fn:hangman,    lv:["SHORT WORDS + PICTURE","LONGER WORDS + PICTURE","LONG WORDS, NO PICTURE, 5 TRIES"] },
+    { name:"READING",        reading:true }
   ];
 
   function menu(){
@@ -93,8 +96,8 @@
     GAMES.forEach(g=>{
       const b = document.createElement("button");
       b.className = "gcard";
-      b.innerHTML = '<span class="ge">'+icon(g.ic)+'</span><span>'+g.name+'</span>';
-      b.onclick = ()=> levels(g);
+      b.innerHTML = '<span class="ge">'+(g.reading ? BOOK : icon(g.ic))+'</span><span>'+g.name+'</span>';
+      b.onclick = ()=> g.reading ? readingHome() : levels(g);
       m.appendChild(b);
     });
     body.appendChild(m);
@@ -128,7 +131,7 @@
     screen(g.name + " · " + LEVELS[lv].name, ()=>levels(g));
     cheerEl.classList.remove("show");
     const el = cheerElf();
-    body.innerHTML = '<div class="gwin"><div class="winelf"><img class="bigelf jump" src="'+K.elfURL(el)+'" alt=""><span class="bub" style="color:'+el.ink+'">'+phrase(el)+'</span></div><b>'+msg+'</b><div class="earn">+'+C(coins)+'</div></div>';
+    body.innerHTML = '<div class="gwin"><div class="winelf"><img class="bigelf jump" src="'+elfImg(el)+'" alt=""><span class="bub" style="color:'+el.ink+'">'+phrase(el)+'</span></div><b>'+msg+'</b><div class="earn">+'+C(coins)+'</div></div>';
     const w = body.firstChild;
     const next = K.PETS.find(p=>!K.owned().includes(p.id));
     if (next){
@@ -506,4 +509,368 @@
     }
     round();
   }
+
+  const R = window.READINGS, P = window.POSTCARDS;
+  const BOOK = '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 14c8-3 16-3 24 2v38c-8-5-16-5-24-2z" fill="#3d63c9"/><path d="M56 14c-8-3-16-3-24 2v38c8-5 16-5 24-2z" fill="#2a4596"/><path d="M12 18c6-2 12-1 17 2v28c-5-3-11-4-17-2zM52 18c-6-2-12-1-17 2v28c5-3 11-4 17-2z" fill="#fbf7ee"/><path d="M16 26h9M16 32h9M16 38h9M39 26h9M39 32h9M39 38h9" stroke="#cfc6b4" stroke-width="2"/><path d="M44 8v14l4-3 4 3V8z" fill="#d8392f"/></svg>';
+  const ENVELOPE = '<svg class="ci" viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="14" width="52" height="36" rx="5" fill="#fbf7ee"/><path d="M8 17l24 18 24-18" stroke="#d8392f" stroke-width="5" fill="none" stroke-linejoin="round"/><circle cx="48" cy="42" r="6" fill="#f2b632"/></svg>';
+  const RK = { days:"palau-elves-readdays", done:"palau-elves-readdone", cards:"palau-elves-cards" };
+  const lsGet = (k, d)=>{ try{ const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } };
+  const lsSet = (k, v)=>{ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} };
+  const RLEVELS = [
+    { name:"EASY",   who:"AGES 5 TO 7: SENTENCES",          stars:"★",    coins:5,  cls:"l0" },
+    { name:"EASY+",  who:"AGES 7 TO 9: SHORT TEXTS",        stars:"★★",   coins:8,  cls:"lt" },
+    { name:"MEDIUM", who:"AGES 9 TO 13: STORIES",           stars:"★★★",   coins:10, cls:"l1" },
+    { name:"HARD",   who:"TEENAGERS",                       stars:"★★★★",  coins:20, cls:"l2" }
+  ];
+  const REGULAR = P.PLACES.length - 1, FINAL = P.PLACES.length - 1, LAST_DAY = "2026-12-24";
+  const pad2 = n => String(n).padStart(2,"0");
+  const todayStr = ()=>{ const t = E.today(); return t.y + "-" + pad2(t.m) + "-" + pad2(t.d); };
+  const dayIndex = str => Date.UTC(+str.slice(0,4), +str.slice(5,7)-1, +str.slice(8,10)) / 864e5;
+  const buddyId = ()=> K.buddy() || "jingle";
+  const elfById = id => K.PETS.find(p=>p.id===id) || SNOWMAN;
+
+  function streak(){
+    const days = [...new Set(lsGet(RK.days, []))].sort();
+    const first = K.firstElfDay();
+    let run = 0, earned = 0, prev = null;
+    days.filter(d=>first && d >= first).forEach(d=>{
+      run = (prev !== null && dayIndex(d) - dayIndex(prev) === 1) ? run + 1 : 1;
+      if (run === 2){ earned++; run = 0; }
+      prev = d;
+    });
+    const gap = prev === null ? 99 : dayIndex(todayStr()) - dayIndex(prev);
+    return { earned: Math.min(earned, REGULAR), run: gap <= 1 ? run : 0, days };
+  }
+  const tripOpen = ()=> E.isTest() || streak().earned >= 1;
+  function myCards(){
+    if (E.isTest()) return P.PLACES.map((_, i)=>({ i, by: buddyId(), seen:true }));
+    return lsGet(RK.cards, []);
+  }
+  function deliver(){
+    if (E.isTest() || !K.buddy()) return [];
+    const st = streak(), cards = lsGet(RK.cards, []), today = todayStr(), added = [];
+    let regular = cards.filter(c=>c.i < FINAL).length;
+    if (today <= LAST_DAY){
+      while (regular < st.earned){ const c = { i: regular, by: buddyId(), seen:false }; cards.push(c); added.push(c); regular++; }
+    }
+    if (st.earned >= 1 && today >= LAST_DAY && !cards.some(c=>c.i === FINAL)){
+      const c = { i: FINAL, by: buddyId(), seen:false }; cards.push(c); added.push(c);
+    }
+    if (added.length) lsSet(RK.cards, cards);
+    return added;
+  }
+  function updateCardsBtn(){
+    const b = document.getElementById("cardsBtn");
+    if (!b) return;
+    b.hidden = !tripOpen();
+    const unseen = !E.isTest() && lsGet(RK.cards, []).some(c=>!c.seen);
+    b.classList.toggle("dot", unseen);
+  }
+
+  function stripHTML(){
+    const st = streak(), t = E.today();
+    const read = new Set(st.days.filter(d=>d.startsWith("2026-12-")).map(d=>+d.slice(8,10)));
+    const nowDay = (t.y === 2026 && t.m === 12) ? t.d : (t.y > 2026 ? 99 : 0);
+    let cells = "";
+    for (let d=1; d<=24; d++){
+      const cls = read.has(d) ? "on" : d < nowDay ? "miss" : d === nowDay ? "now" : "";
+      cells += '<span class="rd '+cls+'">'+(read.has(d) ? '★' : d)+'</span>';
+    }
+    const open = tripOpen(), done = streak().earned >= REGULAR;
+    let next = "";
+    if (!E.isTest() && !K.owned().length){
+      next = '<div class="rnext">🎁 GET AN ELF IN THE SHOP TO UNLOCK A SURPRISE!</div>';
+    } else if (!done){
+      const label = open ? ENVELOPE + " NEXT POSTCARD" : "🎁 SURPRISE";
+      next = '<div class="rnext">'+label+' <b>'+(st.run >= 1 ? '★' : '☆')+'☆</b></div>';
+    }
+    return '<div class="rstrip"><div class="rdays">'+cells+'</div>'+next+'</div>';
+  }
+
+  function readingHome(){
+    screen("READING", menu);
+    body.insertAdjacentHTML("beforeend", stripHTML() + '<p class="ginfo">CHOOSE YOUR LEVEL</p>');
+    const wrap = document.createElement("div");
+    wrap.className = "levels";
+    RLEVELS.forEach((L,i)=>{
+      const b = document.createElement("button");
+      b.className = "lvl " + L.cls;
+      b.innerHTML = '<span class="st">'+L.stars+'</span><span class="ln">'+L.name+'<small>'+L.who+'</small></span><span class="lc">+'+C(L.coins)+'</span>';
+      b.onclick = ()=> dayList(i);
+      wrap.appendChild(b);
+    });
+    body.appendChild(wrap);
+  }
+
+  function dayList(lv){
+    screen("READING · " + RLEVELS[lv].name, readingHome);
+    const upTo = E.unlockedUpTo();
+    if (!upTo){
+      body.insertAdjacentHTML("beforeend", '<div class="gwin"><div class="scpic">'+BOOK+'</div><b>SEE YOU ON DECEMBER 1ST!</b><p class="ginfo">A NEW READING ARRIVES EVERY DAY.</p></div>');
+      return;
+    }
+    const done = lsGet(RK.done, []);
+    body.insertAdjacentHTML("beforeend", '<p class="ginfo">A NEW READING EVERY DAY. CHOOSE ONE!</p>');
+    const g = document.createElement("div");
+    g.className = "rgrid";
+    for (let d=1; d<=24; d++){
+      const b = document.createElement("button");
+      const ok = done.includes(lv + "-" + d), open = d <= upTo;
+      b.className = "rday" + (ok ? " ok" : "") + (open ? "" : " lock");
+      b.innerHTML = '<b>'+d+'</b><small>'+(ok ? "✓" : open ? "DEC" : "🔒")+'</small>';
+      b.disabled = !open;
+      b.onclick = ()=> lv === 0 ? readEasy(d) : lv === 1 ? readPics(d) : readText(lv, d);
+      g.appendChild(b);
+    }
+    body.appendChild(g);
+  }
+
+  function readEasy(day){
+    screen("EASY · " + day + " DEC", ()=>dayList(0));
+    const items = R.easy[day-1].map(([s,d])=>({ s, d }));
+    const queue = items.slice(), missed = new Set();
+    let right = 0;
+    body.insertAdjacentHTML("beforeend", '<p class="ginfo">READ AND CHOOSE THE PICTURE</p><div class="rsent"></div><div class="opts pics three"></div><div class="gprog"></div>');
+    const sent = body.querySelector(".rsent"), opts = body.querySelector(".opts"), prog = body.querySelector(".gprog");
+    const inSentence = (s, d)=>{ const w = E.WORDS[d].toLocaleUpperCase("en"); return s.includes(w.replace(/S$/,"")); };
+    function round(){
+      const it = queue[0];
+      sent.textContent = it.s;
+      prog.textContent = right + " / " + items.length;
+      opts.innerHTML = "";
+      const others = shuffle(Object.keys(E.WORDS).map(Number).filter(d=>d !== it.d && !inSentence(it.s, d))).slice(0, 2);
+      const choices = shuffle([it.d, ...others]);
+      let answered = false;
+      const btns = choices.map(d=>{
+        const b = document.createElement("button");
+        b.className = "opt"; b.innerHTML = icon(d); b.setAttribute("aria-label", E.WORDS[d]);
+        b.onclick = ()=>{
+          if (answered) return; answered = true;
+          queue.shift();
+          const good = d === it.d;
+          if (good){ b.classList.add("ok"); right++; if (queue.length) cheer(); }
+          else { b.classList.add("bad"); btns[choices.indexOf(it.d)].classList.add("ok"); missed.add(it.s); queue.push(it); }
+          setTimeout(()=>{ if (!opts.isConnected) return; queue.length ? round() : finishReading(0, day); }, good ? 1000 : 1600);
+        };
+        opts.appendChild(b);
+        return b;
+      });
+    }
+    round();
+  }
+
+  function readPics(day){
+    const r = R.easyplus[day-1];
+    screen("EASY+ · " + day + " DEC", ()=>dayList(1));
+    const items = r.q.map(([q, o])=>({ q, ans:o[0], opts:o }));
+    const queue = items.slice();
+    let right = 0;
+    body.insertAdjacentHTML("beforeend", '<div class="rcard up"><p class="rtext"></p></div><div class="rq"></div><div class="opts pics three"></div><div class="gprog"></div>');
+    body.querySelector(".rtext").textContent = r.text;
+    const qEl = body.querySelector(".rq"), opts = body.querySelector(".opts"), prog = body.querySelector(".gprog");
+    function round(){
+      const it = queue[0];
+      qEl.textContent = it.q;
+      prog.textContent = right + " / " + items.length;
+      opts.innerHTML = "";
+      const choices = shuffle(it.opts);
+      let answered = false;
+      const btns = choices.map(d=>{
+        const b = document.createElement("button");
+        b.className = "opt"; b.innerHTML = icon(d); b.setAttribute("aria-label", E.WORDS[d]);
+        b.onclick = ()=>{
+          if (answered) return; answered = true;
+          queue.shift();
+          const good = d === it.ans;
+          if (good){ b.classList.add("ok"); right++; if (queue.length) cheer(); }
+          else { b.classList.add("bad"); btns[choices.indexOf(it.ans)].classList.add("ok"); queue.push(it); }
+          setTimeout(()=>{ if (!opts.isConnected) return; queue.length ? round() : finishReading(1, day); }, good ? 1000 : 1600);
+        };
+        opts.appendChild(b);
+        return b;
+      });
+    }
+    round();
+  }
+
+  function readText(lv, day){
+    const r = (lv === 2 ? R.medium : R.hard)[day-1];
+    screen(RLEVELS[lv].name + " · " + day + " DEC", ()=>dayList(lv));
+    const box = document.createElement("div");
+    box.className = "rcard";
+    box.innerHTML = '<h3></h3><p class="rtext"></p>';
+    box.querySelector("h3").textContent = r.t;
+    box.querySelector(".rtext").textContent = r.text;
+    body.appendChild(box);
+    const go = document.createElement("button");
+    go.className = "gbtn"; go.textContent = "I'VE READ IT! ▶";
+    go.onclick = ()=> questions();
+    body.appendChild(go);
+
+    function questions(){
+      screen(RLEVELS[lv].name + " · " + day + " DEC", ()=>dayList(lv));
+      const items = r.q.map(q=>({ q:q[0], tf: typeof q[1] === "boolean", ans: typeof q[1] === "boolean" ? (q[1] ? "True" : "False") : q[1][0], opts: typeof q[1] === "boolean" ? ["True","False"] : q[1] }));
+      const queue = items.slice();
+      let right = 0;
+      body.insertAdjacentHTML("beforeend", '<details class="rcard again"><summary>READ THE TEXT AGAIN</summary><h3></h3><p class="rtext"></p></details><div class="rq"></div><div class="opts"></div><div class="gprog"></div>');
+      body.querySelector(".again h3").textContent = r.t;
+      body.querySelector(".again .rtext").textContent = r.text;
+      const qEl = body.querySelector(".rq"), opts = body.querySelector(".opts"), prog = body.querySelector(".gprog");
+      function round(){
+        const it = queue[0];
+        qEl.textContent = (it.tf ? "True or false? " : "") + it.q;
+        prog.textContent = right + " / " + items.length;
+        opts.innerHTML = "";
+        const choices = it.tf ? it.opts : shuffle(it.opts);
+        let answered = false;
+        const btns = choices.map(o=>{
+          const b = document.createElement("button");
+          b.className = "opt rnorm"; b.textContent = o;
+          b.onclick = ()=>{
+            if (answered) return; answered = true;
+            queue.shift();
+            const good = o === it.ans;
+            if (good){ b.classList.add("ok"); right++; if (queue.length) cheer(); }
+            else { b.classList.add("bad"); btns[choices.indexOf(it.ans)].classList.add("ok"); queue.push(it); }
+            setTimeout(()=>{ if (!opts.isConnected) return; queue.length ? round() : finishReading(lv, day); }, good ? 1000 : 1700);
+          };
+          opts.appendChild(b);
+          return b;
+        });
+      }
+      round();
+    }
+  }
+
+  function finishReading(lv, day){
+    const wasOpen = streak().earned >= 1;
+    const done = lsGet(RK.done, []);
+    if (!done.includes(lv + "-" + day)){ done.push(lv + "-" + day); lsSet(RK.done, done); }
+    const days = lsGet(RK.days, []), today = todayStr();
+    if (!days.includes(today)){ days.push(today); lsSet(RK.days, days); }
+    const coins = RLEVELS[lv].coins;
+    K.add(coins);
+    const added = deliver();
+    updateCardsBtn();
+    E.confetti();
+    cheerEl.classList.remove("show");
+    screen("READING · " + RLEVELS[lv].name, ()=>dayList(lv));
+    const el = cheerElf();
+    body.innerHTML = '<div class="gwin"><div class="winelf"><img class="bigelf jump" src="'+elfImg(el)+'" alt=""><span class="bub" style="color:'+el.ink+'">'+phrase(el)+'</span></div><b>GREAT READING!</b><div class="earn">+'+C(coins)+'</div></div>' + stripHTML();
+    const w = body.querySelector(".gwin");
+    const mk = (txt, cls, fn)=>{ const b = document.createElement("button"); b.className = "gbtn " + cls; b.innerHTML = txt; b.onclick = fn; body.appendChild(b); };
+    mk("READ MORE", "", ()=>dayList(lv));
+    if (tripOpen()) mk(ENVELOPE + " MY POSTCARDS", "blue", ()=>postcards());
+    mk("MORE GAMES", "alt", menu);
+    if (added.length){
+      const first = !wasOpen;
+      setTimeout(()=> first ? unlockPopup(added[0]) : newCardPopup(added[added.length-1]), 900);
+    }
+  }
+
+  const pop = document.createElement("div");
+  pop.className = "modal popup";
+  pop.setAttribute("role","dialog");
+  pop.setAttribute("aria-modal","true");
+  pop.innerHTML = '<div class="card popcard"></div>';
+  document.body.appendChild(pop);
+  function showPop(html, btnText, fn){
+    const c = pop.querySelector(".popcard");
+    c.innerHTML = html;
+    const b = document.createElement("button");
+    b.className = "gbtn"; b.innerHTML = btnText;
+    b.onclick = ()=>{ pop.classList.remove("show"); fn(); };
+    c.appendChild(b);
+    pop.classList.add("show");
+    E.confetti();
+  }
+  function unlockPopup(card){
+    const el = elfById(card.by);
+    showPop('<img class="bigelf jump" src="'+elfImg(el)+'" alt=""><h2>YOU UNLOCKED A SURPRISE!</h2><p>'+el.name+' IS TRAVELLING AROUND THE WORLD!</p><p class="rule">IF YOU READ 2 DAYS IN A ROW, YOU GET A POSTCARD!</p>',
+      ENVELOPE + " OPEN MY FIRST POSTCARD", ()=>{ openOv(()=>postcardView(card)); });
+  }
+  function newCardPopup(card){
+    const el = elfById(card.by);
+    showPop('<div class="bigenv">'+ENVELOPE+'</div><h2>YOU HAVE A NEW POSTCARD!</h2><p>'+el.name+' SENT YOU A POSTCARD FROM '+P.PLACES[card.i].city.toUpperCase()+'.</p>',
+      "OPEN IT!", ()=>{ openOv(()=>postcardView(card)); });
+  }
+
+  function postcards(){
+    screen("MY POSTCARDS", menu);
+    const cards = myCards();
+    body.insertAdjacentHTML("beforeend", stripHTML());
+    if (E.isTest()){
+      const t = document.createElement("div");
+      t.className = "testrow";
+      t.innerHTML = '<span>TEST:</span>';
+      const b1 = document.createElement("button"); b1.textContent = "UNLOCK POP-UP"; b1.onclick = ()=> unlockPopup({ i:0, by:buddyId() });
+      const b2 = document.createElement("button"); b2.textContent = "NEW POSTCARD POP-UP"; b2.onclick = ()=> newCardPopup({ i:1, by:buddyId() });
+      t.append(b1, b2);
+      body.appendChild(t);
+    }
+    const g = document.createElement("div");
+    g.className = "pcgrid";
+    P.PLACES.forEach((pl, i)=>{
+      const c = cards.find(x=>x.i === i);
+      const b = document.createElement("button");
+      if (c){
+        b.className = "pcmini" + (c.seen ? "" : " new");
+        b.innerHTML = '<span class="pcimg">'+P.SCENES[i]+'</span><b>'+pl.city.toUpperCase()+'</b>';
+        b.onclick = ()=> postcardView(c);
+      } else {
+        b.className = "pcmini lock";
+        b.innerHTML = '<span class="pcimg q">'+(i === FINAL ? "24 DEC" : "?")+'</span><b>'+(i === FINAL ? "HOME" : "???")+'</b>';
+        b.disabled = true;
+      }
+      g.appendChild(b);
+    });
+    body.appendChild(g);
+  }
+
+  function sentenceCase(t){
+    return t.toLowerCase()
+      .replace(/(^|[.!?]\s+)([a-z])/g, (m, a, b)=> a + b.toUpperCase())
+      .replace(/\bi('m)?\b/g, (m, x)=> "I" + (x || ""));
+  }
+
+  function postcardView(card){
+    const pl = P.PLACES[card.i], el = elfById(card.by);
+    screen(pl.city.toUpperCase(), postcards);
+    if (!E.isTest()){
+      const all = lsGet(RK.cards, []);
+      const me = all.find(x=>x.i === card.i);
+      if (me && !me.seen){ me.seen = true; lsSet(RK.cards, all); updateCardsBtn(); }
+    }
+    const lines = ["Dear friend,", pl.hello, pl.text];
+    if (!pl.final && P.LINES[el.id]) lines.push(P.LINES[el.id](pl));
+    lines.push(sentenceCase(el.say[card.i % el.say.length]));
+    const sign = "Love,<br><b>" + el.name.charAt(0) + el.name.slice(1).toLowerCase() + "</b>";
+    const wrap = document.createElement("div");
+    wrap.className = "pcwrap";
+    wrap.innerHTML =
+      '<div class="pc"><div class="pcface pcfront">'+P.SCENES[card.i]+'<span class="pcbanner">'+(pl.final ? "Home sweet home!" : "Greetings from "+pl.city)+'</span><img class="pcelf" src="'+elfImg(el)+'" alt=""></div>' +
+      '<div class="pcface pcback"><div class="pctop"><div class="postmark">'+pl.city.toUpperCase()+'<br>DEC 2026</div><div class="stamp">'+P.SCENES[card.i]+'<small>'+pl.country.toUpperCase()+'</small></div></div>' +
+      '<div class="pcmsg">'+lines.map(l=>'<p>'+l+'</p>').join("")+'<p>'+sign+'</p></div>' +
+      '<div class="addr"><span>To: my friend</span><span>El Palau School</span></div></div></div>';
+    body.appendChild(wrap);
+    const pc = wrap.querySelector(".pc");
+    const turn = document.createElement("button");
+    turn.className = "gbtn"; turn.textContent = "↻ TURN OVER";
+    turn.onclick = ()=> pc.classList.toggle("flip");
+    pc.onclick = ()=> pc.classList.toggle("flip");
+    body.appendChild(turn);
+    const back = document.createElement("button");
+    back.className = "gbtn alt"; back.innerHTML = ENVELOPE + " ALL MY POSTCARDS";
+    back.onclick = postcards;
+    body.appendChild(back);
+  }
+
+  const cardsBtn = document.getElementById("cardsBtn");
+  if (cardsBtn){
+    cardsBtn.innerHTML = ENVELOPE + " POSTCARDS";
+    cardsBtn.addEventListener("click", ()=> openOv(postcards));
+  }
+  const late = deliver();
+  updateCardsBtn();
+  if (late.length) setTimeout(()=> newCardPopup(late[late.length-1]), 1200);
 })();

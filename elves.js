@@ -1,5 +1,6 @@
 (function(){
-  const K_COINS = "palau-elves-coins", K_PETS = "palau-elves-pets", K_BUDDY = "palau-elves-buddy";
+  const K_COINS = "palau-elves-coins", K_PETS = "palau-elves-pets", K_BUDDY = "palau-elves-buddy", K_FIRST = "palau-elves-firstelf";
+  const madridDay = ()=>{ try{ return new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Madrid",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date()); }catch(e){ return new Date().toISOString().slice(0,10); } };
   const get = (k, def)=>{ try{ const v = localStorage.getItem(k); return v === null ? def : JSON.parse(v); }catch(e){ return def; } };
   const set = (k, v)=>{ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} };
 
@@ -80,6 +81,7 @@
     coins: ()=> get(K_COINS, 0),
     owned: ()=> get(K_PETS, []),
     buddy: ()=> get(K_BUDDY, null),
+    firstElfDay: ()=> get(K_FIRST, null),
     add(n){
       if (!n) return;
       set(K_COINS, K.coins() + n);
@@ -89,6 +91,7 @@
       const p = PETS.find(x=>x.id===id);
       if (!p || K.owned().includes(id) || K.coins() < p.price) return false;
       set(K_COINS, K.coins() - p.price);
+      if (!K.owned().length) set(K_FIRST, madridDay());
       set(K_PETS, K.owned().concat(id));
       set(K_BUDDY, id);
       K.refresh();

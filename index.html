@@ -288,6 +288,81 @@
   .qtimer{height:10px;max-width:380px;margin:-6px auto 14px;background:#e4ddca;border-radius:99px;overflow:hidden}
   .qtimer i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--red),var(--gold),var(--elf))}
   .opts.pics.six{grid-template-columns:repeat(3,minmax(0,1fr));max-width:420px}
+
+  .gcard:nth-child(6){background:#1f8a8a;box-shadow:0 5px 0 #166666}
+  .pill.cards{width:auto;padding-left:10px;padding-right:10px;background:#e09a1e;box-shadow:0 3px 0 #b07410;position:relative}
+  .pill.cards[hidden]{display:none}
+  .pill.cards.dot::after{content:"";position:absolute;top:-3px;right:-3px;width:12px;height:12px;border-radius:50%;background:var(--red);border:2px solid #fff}
+  footer .privlink{margin:10px 3px 0}
+  .rstrip{background:#fff;border-radius:16px;padding:10px;box-shadow:0 3px 0 #e4ddca;margin-bottom:14px}
+  .rdays{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px}
+  .rd{aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;font:800 clamp(9px,2.6vw,12px)/1 "Nunito",sans-serif;
+    color:#b9b3a3;background:#f6f2e8}
+  .rd.on{background:var(--gold);color:#fff;font-size:clamp(13px,3.6vw,17px);box-shadow:0 2px 0 #c48f1c}
+  .rd.miss{color:#d6cfbf;background:#efeadd}
+  .rd.now{color:var(--ink);box-shadow:inset 0 0 0 2px var(--elf)}
+  .rnext{margin-top:9px;text-align:center;font:800 13px/1 "Nunito",sans-serif;color:#4b5b85;display:flex;align-items:center;justify-content:center;gap:6px}
+  .rnext b{color:var(--gold);font-size:20px;letter-spacing:2px}
+  .rgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}
+  .rday{aspect-ratio:1;border:0;border-radius:12px;background:#fff;box-shadow:0 3px 0 #e4ddca;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--ink);padding:0}
+  .rday b{font:800 clamp(16px,4.8vw,22px)/1 "Bricolage Grotesque",sans-serif}
+  .rday small{font:800 10px/1 "Nunito",sans-serif;color:#7d8bb0}
+  .rday.ok{background:#e7f6ec;box-shadow:0 3px 0 #bfe6cc}
+  .rday.ok small{color:var(--elf2);font-size:13px}
+  .rday.lock{opacity:.5;cursor:default}
+  .rsent{background:#fff;border-radius:16px;padding:20px 14px;margin:0 auto 14px;max-width:420px;text-align:center;box-shadow:0 4px 0 #e4ddca;
+    font:800 clamp(20px,6vw,28px)/1.25 "Nunito",sans-serif;color:var(--ink)}
+  .rcard{background:#fff;border-radius:16px;padding:16px;margin:0 auto 14px;max-width:520px;box-shadow:0 4px 0 #e4ddca;text-transform:none}
+  .rcard h3{margin:0 0 8px;font:800 clamp(19px,5.4vw,24px)/1.15 "Bricolage Grotesque",sans-serif;color:var(--elf2)}
+  .rtext{margin:0;font:600 17px/1.6 "Nunito",sans-serif;color:var(--ink);white-space:pre-line}
+  .rcard.again summary{font:800 13px/1 "Nunito",sans-serif;color:#3d63c9;cursor:pointer;text-transform:uppercase}
+  .rcard.again[open] summary{margin-bottom:10px}
+  .rq{text-transform:none;text-align:center;font:800 clamp(18px,5vw,22px)/1.3 "Nunito",sans-serif;color:var(--ink);margin:4px auto 14px;max-width:480px}
+  .opts.pics.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .opt.rnorm{text-transform:none;font-size:17px}
+  .popup{z-index:17}
+  .popcard{text-align:center;text-transform:uppercase}
+  .popcard h2{margin:6px 0 8px;font-size:clamp(20px,6vw,26px)}
+  .popcard p{font-weight:800;font-size:14.5px;line-height:1.4;color:#4b5b85;margin:0 0 8px}
+  .popcard .bigelf{width:130px;margin:0 auto}
+  .popcard .rule{background:#fff3cf;border-radius:12px;padding:12px;color:var(--ink);font-size:17px;line-height:1.3}
+  .lvl.lt{background:#1f8a8a;box-shadow:0 4px 0 #166666}
+  .rcard.up .rtext{text-transform:uppercase;font-weight:800;font-size:clamp(16px,4.6vw,19px);line-height:1.5}
+  .popcard .gbtn{margin-top:12px}
+  .bigenv svg{width:120px;height:120px}
+  .testrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;justify-content:center;margin-bottom:12px;font:800 12px "Nunito",sans-serif;color:#7d8bb0}
+  .testrow button{border:1.5px dashed #7d8bb0;background:#fff;border-radius:999px;padding:7px 10px;font:800 11px "Nunito",sans-serif;color:#4b5b85;cursor:pointer}
+  .pcgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .pcmini{border:0;background:#fff;border-radius:12px;padding:6px 6px 8px;box-shadow:0 3px 0 #e4ddca;cursor:pointer;display:flex;flex-direction:column;gap:6px;position:relative;color:var(--ink)}
+  .pcmini b{font:800 12px/1 "Nunito",sans-serif}
+  .pcimg{display:block;aspect-ratio:3/2;border-radius:8px;overflow:hidden}
+  .pcimg svg{width:100%;height:100%;display:block}
+  .pcimg.q{display:flex;align-items:center;justify-content:center;background:repeating-linear-gradient(45deg,#f1ecdf 0 12px,#ebe4d3 12px 24px);font:800 24px "Bricolage Grotesque",sans-serif;color:#b9b3a3}
+  .pcmini.lock{cursor:default;opacity:.75}
+  .pcmini.new::after{content:"NEW";position:absolute;top:-6px;right:-6px;background:var(--red);color:#fff;font:800 11px/1 "Nunito",sans-serif;padding:5px 7px;border-radius:99px}
+  .pcwrap{max-width:520px;margin:0 auto 14px}
+  .pc{cursor:pointer}
+  .pcface{position:relative;border-radius:12px;overflow:hidden;box-shadow:0 8px 24px rgba(29,42,77,.25);border:6px solid #fff;animation:flipin .45s ease}
+  .pc.flip .pcfront,.pc:not(.flip) .pcback{display:none}
+  @keyframes flipin{from{transform:perspective(900px) rotateY(80deg);opacity:.3}to{transform:none;opacity:1}}
+  .pcfront{aspect-ratio:3/2}
+  .pcfront svg{width:100%;height:100%;display:block}
+  .pcbanner{position:absolute;left:10px;top:10px;background:#fff;color:var(--red2);border-radius:8px;padding:6px 10px;text-transform:none;
+    font:800 clamp(13px,4vw,18px)/1 "Bricolage Grotesque",sans-serif;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+  .pcelf{position:absolute;right:6px;bottom:-4px;width:24%}
+  .pcback{background:#fffdf6;padding:14px 14px 12px;text-transform:none;
+    background-image:repeating-linear-gradient(180deg,transparent 0 27px,#efe6d2 27px 28px)}
+  .pctop{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:6px}
+  .postmark{width:76px;height:76px;flex:0 0 76px;border-radius:50%;border:2px solid rgba(165,36,28,.55);color:rgba(165,36,28,.75);
+    display:flex;align-items:center;justify-content:center;text-align:center;font:800 9.5px/1.25 "Nunito",sans-serif;transform:rotate(-14deg)}
+  .stamp{width:96px;flex:0 0 96px;background:#fff;padding:4px;border:2px dashed #cfc6b4;display:flex;flex-direction:column;gap:3px;align-items:center;transform:rotate(3deg)}
+  .stamp svg{width:100%;aspect-ratio:3/2;display:block}
+  .stamp small{font:800 9px/1 "Nunito",sans-serif;color:var(--red2)}
+  .pcmsg{font:700 16px/28px "Nunito",sans-serif;color:#2a4596}
+  .pcmsg p{margin:0}
+  .pcmsg p+p{margin-top:0}
+  .addr{margin-top:12px;display:flex;flex-direction:column;align-items:flex-end;font:700 13px/1.6 "Nunito",sans-serif;color:#2a4596}
+  .addr span{border-bottom:1.5px solid #e4ddca;min-width:55%}
 </style>
 </head>
 <body>
@@ -297,7 +372,7 @@
     <button class="pill coin" id="coinPill" aria-label="My coins and elves"><span id="coinIcon"></span> <span id="coinNum">0</span></button>
     <button class="pill" id="gamesBtn">🎮 GAMES</button>
     <button class="pill pets" id="petsBtn"><svg class="ci hat-ic" viewBox="0 0 120 120" aria-hidden="true"><path d="M18 92Q36 20 96 16Q80 40 92 92z" fill="#2f9e5b"/><rect x="10" y="86" width="90" height="20" rx="10" fill="#d8392f"/><circle cx="98" cy="16" r="12" fill="#fbf7ee"/></svg> ELVES</button>
-    <button class="pill app" id="appBtn">📲 APP</button>
+    <button class="pill cards" id="cardsBtn" hidden>POSTCARDS</button>
   </div>
   <header>
     <img class="hat" id="hatImg" alt="">
@@ -308,7 +383,7 @@
   </header>
   <div class="band"></div>
   <div class="grid" id="grid"></div>
-  <footer>El Palau School · Christmas 2026<br><button class="privlink" id="privBtn">🍪 Privacy &amp; cookies</button></footer>
+  <footer>El Palau School · Christmas 2026<br><button class="privlink" id="appBtn">📲 Get the app</button> <button class="privlink" id="privBtn">🍪 Privacy &amp; cookies</button></footer>
 </main>
 
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
@@ -344,7 +419,7 @@
     <p>No pedimos nombre, correo, fotos ni ningún otro dato personal. No hay registro ni cuentas de usuario.</p>
     <h3>Qué se guarda en tu dispositivo</h3>
     <p>Para recordar el progreso, el navegador guarda en este dispositivo:</p>
-    <ul><li>las puertas del calendario que ya se han abierto</li><li>las monedas</li><li>los elfos conseguidos y el elfo elegido</li></ul>
+    <ul><li>las puertas del calendario que ya se han abierto</li><li>las monedas</li><li>los elfos conseguidos y el elfo elegido</li><li>las lecturas hechas y los días en que se ha leído</li><li>las postales recibidas</li></ul>
     <p>Esta información se queda en el dispositivo y no se envía a ningún sitio. Ni la academia ni nadie más puede verla.</p>
     <p>Si se instala como app, el dispositivo guarda también una copia de la web para que cargue más rápido y funcione sin conexión.</p>
     <h3>Publicidad y seguimiento</h3>
@@ -757,9 +832,11 @@
     else after();
   });
 
-  window.ELVES = { ICONS, WORDS, svg, confetti };
+  window.ELVES = { ICONS, WORDS, svg, confetti, today, unlockedUpTo, isTest: ()=> TEST };
 })();
 </script>
+<script src="readings.js"></script>
+<script src="postcards.js"></script>
 <script src="games.js"></script>
 </body>
 </html>
