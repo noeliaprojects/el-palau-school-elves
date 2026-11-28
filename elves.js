@@ -1,5 +1,5 @@
 (function(){
-  const K_COINS = "palau-elves-coins", K_PETS = "palau-elves-pets", K_BUDDY = "palau-elves-buddy", K_FIRST = "palau-elves-firstelf";
+  const K_COINS = "palau-elves-coins", K_PETS = "palau-elves-pets", K_BUDDY = "palau-elves-buddy", K_FIRST = "palau-elves-firstelf", K_LOOKS = "palau-elves-looks";
   const madridDay = ()=>{ try{ return new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Madrid",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date()); }catch(e){ return new Date().toISOString().slice(0,10); } };
   const get = (k, def)=>{ try{ const v = localStorage.getItem(k); return v === null ? def : JSON.parse(v); }catch(e){ return def; } };
   const set = (k, v)=>{ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} };
@@ -77,7 +77,17 @@
   const listeners = [];
   const K = {
     COIN, HAT, PETS, elfSVG,
-    elfURL: p => "data:image/svg+xml;charset=utf-8," + encodeURIComponent(elfSVG(p)),
+    elfURL: p => {
+      const look = K.look(p.id);
+      return (look && window.WARDROBE) ? window.WARDROBE.url(p, look) : "data:image/svg+xml;charset=utf-8," + encodeURIComponent(elfSVG(p));
+    },
+    look: id => get(K_LOOKS, {})[id] || null,
+    setLook(id, outfit){
+      const all = get(K_LOOKS, {});
+      if (outfit) all[id] = outfit; else delete all[id];
+      set(K_LOOKS, all);
+      K.refresh();
+    },
     coins: ()=> get(K_COINS, 0),
     owned: ()=> get(K_PETS, []),
     buddy: ()=> get(K_BUDDY, null),

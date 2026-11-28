@@ -136,11 +136,6 @@
   .hat.buddy{width:104px;transform:none;margin-bottom:6px}
   .pill:active{transform:translateY(2px);box-shadow:none}
 
-  .appcard h2{color:var(--red2)}
-  .steps{display:grid;gap:10px;margin:8px 0 12px}
-  .steps div{background:#fff;border-radius:12px;padding:10px 12px;font-size:14.5px;line-height:1.4;box-shadow:0 2px 0 #e4ddca}
-  .steps b{display:block;font-size:12px;letter-spacing:.12em;color:var(--elf2);margin-bottom:2px}
-  .appnote{text-align:center;font-size:13.5px;color:#5d6178;margin:0}
 
   .games{position:fixed;inset:0;z-index:15;display:none;flex-direction:column;text-transform:uppercase;color:var(--ink);
     background:linear-gradient(180deg,#e4f1fa 0%,#fbf6ec 100%)}
@@ -278,6 +273,7 @@
   .privlink{margin-top:10px;border:0;background:#fff;border-radius:999px;padding:9px 14px;font:800 13px/1 "Nunito",sans-serif;color:var(--ink);
     box-shadow:0 3px 0 #e4ddca;cursor:pointer}
   .privcard{text-align:left}
+  .appnote{text-align:center;font-size:13.5px;color:#5d6178;margin:0}
   .privcard h2{text-transform:none;color:var(--ink);font-size:clamp(22px,6vw,28px);margin:8px 0 4px}
   .privcard h3{font:800 15px/1.2 "Nunito",sans-serif;color:var(--elf2);margin:16px 0 4px}
   .privcard p,.privcard li{font-size:14.5px;line-height:1.45;margin:0 0 6px}
@@ -289,11 +285,15 @@
   .qtimer i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--red),var(--gold),var(--elf))}
   .opts.pics.six{grid-template-columns:repeat(3,minmax(0,1fr));max-width:420px}
 
-  .gcard:nth-child(6){background:#1f8a8a;box-shadow:0 5px 0 #166666}
+  .gcard:nth-child(6){background:#e05597;box-shadow:0 5px 0 #b8407a}
+  .gcard:nth-child(7){background:#1f8a8a;box-shadow:0 5px 0 #166666}
   .pill.cards{width:auto;padding-left:10px;padding-right:10px;background:#e09a1e;box-shadow:0 3px 0 #b07410;position:relative}
   .pill.cards[hidden]{display:none}
   .pill.cards.dot::after{content:"";position:absolute;top:-3px;right:-3px;width:12px;height:12px;border-radius:50%;background:var(--red);border:2px solid #fff}
   footer .privlink{margin:10px 3px 0}
+  footer .privlink[hidden]{display:none}
+  .sharemsg{display:block;margin:10px auto 0;max-width:320px;font-weight:800;font-size:13px;color:var(--elf2);word-break:break-all}
+  .sharemsg[hidden]{display:none}
   .rstrip{background:#fff;border-radius:16px;padding:10px;box-shadow:0 3px 0 #e4ddca;margin-bottom:14px}
   .rdays{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px}
   .rd{aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;font:800 clamp(9px,2.6vw,12px)/1 "Nunito",sans-serif;
@@ -363,6 +363,28 @@
   .pcmsg p+p{margin-top:0}
   .addr{margin-top:12px;display:flex;flex-direction:column;align-items:flex-end;font:700 13px/1.6 "Nunito",sans-serif;color:#2a4596}
   .addr span{border-bottom:1.5px solid #e4ddca;min-width:55%}
+
+  .gbtn.pink{background:#e05597;box-shadow:0 4px 0 #b8407a}
+  .lvl.lfree{background:#e05597;box-shadow:0 4px 0 #b8407a}
+  .lvl.lfree .st{font-size:24px;letter-spacing:0}
+  .dstage{display:flex;align-items:flex-start;justify-content:center;gap:2px;margin:0 auto 12px;min-height:200px}
+  .delf{width:min(46vw,190px);flex:0 0 auto}
+  .delf svg,.delf img{width:100%;height:auto;display:block}
+  .dbub{margin-top:24px;max-width:calc(100vw - min(46vw,190px) - 40px)}
+  .dtray{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;max-width:460px;margin:0 auto}
+  .dtray.free{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .ditem{border:0;border-radius:12px;background:#fff;box-shadow:0 3px 0 #e4ddca;padding:6px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--ink)}
+  .ditem svg{width:100%;aspect-ratio:4/3;height:auto}
+  .ditem small{font:800 10.5px/1.1 "Nunito",sans-serif;text-align:center}
+  .ditem.used{visibility:hidden}
+  .ditem.sel{box-shadow:inset 0 0 0 3px #e05597,0 3px 0 #e4ddca;background:#fff0f7}
+  .dtabs{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 8px;margin:0 auto 6px;max-width:460px;scrollbar-width:thin}
+  .dtab{flex:0 0 62px;border:0;border-radius:12px;background:#fff;box-shadow:0 3px 0 #e4ddca;padding:5px 3px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--ink);position:relative}
+  .dtab svg{width:44px;height:30px}
+  .dtab small{font:800 9.5px/1 "Nunito",sans-serif}
+  .dtab.on{background:#e05597;color:#fff;box-shadow:0 3px 0 #b8407a}
+  .dtab.has::after{content:"";position:absolute;top:3px;right:5px;width:8px;height:8px;border-radius:50%;background:var(--elf);border:1.5px solid #fff}
+  .dbtns{max-width:460px;margin:14px auto 0}
 </style>
 </head>
 <body>
@@ -383,7 +405,7 @@
   </header>
   <div class="band"></div>
   <div class="grid" id="grid"></div>
-  <footer>El Palau School · Christmas 2026<br><button class="privlink" id="appBtn">📲 Get the app</button> <button class="privlink" id="privBtn">🍪 Privacy &amp; cookies</button></footer>
+  <footer>El Palau School · Christmas 2026<br><button class="privlink" id="shareBtn">🔗 Share</button> <button class="privlink" id="appBtn" hidden>📲 Get the app</button> <button class="privlink" id="privBtn">🍪 Privacy &amp; cookies</button><span class="sharemsg" id="shareMsg" hidden></span></footer>
 </main>
 
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
@@ -397,18 +419,6 @@
     <div class="bar" id="bar"><i id="barFill"></i></div>
   </div>
 </div>
-<div class="modal" id="appModal" role="dialog" aria-modal="true" aria-labelledby="appTitle">
-  <div class="card appcard">
-    <button class="close" id="appClose" aria-label="Close">×</button>
-    <h2 id="appTitle">GET THE APP</h2>
-    <div class="steps">
-      <div><b>ANDROID</b>Open this page in Chrome. Tap ⋮ and then "Install app" or "Add to Home screen".</div>
-      <div><b>IPHONE / IPAD</b>Open this page in Safari. Tap the share button and then "Add to Home Screen".</div>
-    </div>
-    <p class="appnote">The app updates by itself every time you open it.</p>
-  </div>
-</div>
-
 <div class="modal" id="privModal" role="dialog" aria-modal="true" aria-labelledby="privTitle">
   <div class="card privcard" lang="es">
     <button class="close" id="privClose" aria-label="Cerrar">×</button>
@@ -419,7 +429,7 @@
     <p>No pedimos nombre, correo, fotos ni ningún otro dato personal. No hay registro ni cuentas de usuario.</p>
     <h3>Qué se guarda en tu dispositivo</h3>
     <p>Para recordar el progreso, el navegador guarda en este dispositivo:</p>
-    <ul><li>las puertas del calendario que ya se han abierto</li><li>las monedas</li><li>los elfos conseguidos y el elfo elegido</li><li>las lecturas hechas y los días en que se ha leído</li><li>las postales recibidas</li></ul>
+    <ul><li>las puertas del calendario que ya se han abierto</li><li>las monedas</li><li>los elfos conseguidos, el elfo elegido y la ropa que le pones</li><li>las lecturas hechas y los días en que se ha leído</li><li>las postales recibidas</li></ul>
     <p>Esta información se queda en el dispositivo y no se envía a ningún sitio. Ni la academia ni nadie más puede verla.</p>
     <p>Si se instala como app, el dispositivo guarda también una copia de la web para que cargue más rápido y funcione sin conexión.</p>
     <h3>Publicidad y seguimiento</h3>
@@ -444,6 +454,7 @@
 </div>
 <canvas class="confetti" id="confetti"></canvas>
 
+<script src="wardrobe.js"></script>
 <script src="elves.js"></script>
 <script>
 (function(){
@@ -801,18 +812,14 @@
   render();
 
   const appBtn = document.getElementById("appBtn");
-  const appModal = document.getElementById("appModal");
   let installEvt = null;
-  const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
-  if (standalone) appBtn.style.display = "none";
-  addEventListener("beforeinstallprompt", e=>{ e.preventDefault(); installEvt = e; });
-  addEventListener("appinstalled", ()=>{ appBtn.style.display = "none"; });
+  addEventListener("beforeinstallprompt", e=>{ e.preventDefault(); installEvt = e; appBtn.hidden = false; });
+  addEventListener("appinstalled", ()=>{ installEvt = null; appBtn.hidden = true; });
   appBtn.addEventListener("click", ()=>{
-    if (installEvt){ installEvt.prompt(); installEvt.userChoice.finally(()=>{ installEvt = null; }); return; }
-    appModal.classList.add("show");
+    if (!installEvt) return;
+    installEvt.prompt();
+    installEvt.userChoice.then(c=>{ if (c && c.outcome === "accepted") appBtn.hidden = true; }).finally(()=>{ installEvt = null; });
   });
-  document.getElementById("appClose").onclick = ()=> appModal.classList.remove("show");
-  appModal.addEventListener("click", e=>{ if(e.target===appModal) appModal.classList.remove("show"); });
   if ("serviceWorker" in navigator){
     addEventListener("load", ()=>{
       navigator.serviceWorker.register("sw.js", {updateViaCache:"none"}).then(r=>r.update()).catch(()=>{});
@@ -830,6 +837,18 @@
     const after = ()=> location.reload();
     if (window.caches) caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith("palau-elves")).map(k=>caches.delete(k)))).then(after, after);
     else after();
+  });
+
+  const shareBtn = document.getElementById("shareBtn"), shareMsg = document.getElementById("shareMsg");
+  const shareUrl = location.origin + location.pathname;
+  function shareNote(t){ shareMsg.textContent = t; shareMsg.hidden = false; clearTimeout(shareNote.t); shareNote.t = setTimeout(()=>{ shareMsg.hidden = true; }, 6000); }
+  shareBtn.addEventListener("click", async ()=>{
+    const data = { title:"El Palau School Elves", text:"Open a door every day and scratch to see what the elves did! Games, stories and elves to collect.", url:shareUrl };
+    if (navigator.share){
+      try{ await navigator.share(data); return; }catch(e){ if (e && e.name === "AbortError") return; }
+    }
+    try{ await navigator.clipboard.writeText(shareUrl); shareNote("Link copied! Paste it in WhatsApp or anywhere you like."); }
+    catch(e){ shareNote(shareUrl); }
   });
 
   window.ELVES = { ICONS, WORDS, svg, confetti, today, unlockedUpTo, isTest: ()=> TEST };

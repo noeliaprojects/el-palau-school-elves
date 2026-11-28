@@ -85,6 +85,7 @@
     { name:"MIXED-UP WORDS", ic:9,  fn:scramble,   lv:["SHORT WORDS + FIRST LETTER","LONGER WORDS","LONG WORDS, NO PICTURE, EXTRA LETTERS"] },
     { name:"WHAT IS IT?",    ic:1,  fn:quiz,       lv:["3 ANSWERS","4 ANSWERS","READ THE WORD, 6 PICTURES, BEAT THE CLOCK"] },
     { name:"HANGMAN",        ic:2,  fn:hangman,    lv:["SHORT WORDS + PICTURE","LONGER WORDS + PICTURE","LONG WORDS, NO PICTURE, 5 TRIES"] },
+    { name:"DRESS THE ELF",  dress:true, fn:dressGame, lv:["4 CLOTHES WITH WORDS","5 CLOTHES, NO WORDS","6 CLOTHES + COLOURS"] },
     { name:"READING",        reading:true }
   ];
 
@@ -96,7 +97,7 @@
     GAMES.forEach(g=>{
       const b = document.createElement("button");
       b.className = "gcard";
-      b.innerHTML = '<span class="ge">'+(g.reading ? BOOK : icon(g.ic))+'</span><span>'+g.name+'</span>';
+      b.innerHTML = '<span class="ge">'+(g.reading ? BOOK : g.dress ? W.icon(W.byId("jumper-red")) : icon(g.ic))+'</span><span>'+g.name+'</span>';
       b.onclick = ()=> g.reading ? readingHome() : levels(g);
       m.appendChild(b);
     });
@@ -105,7 +106,7 @@
 
   function levels(g){
     screen(g.name, menu);
-    body.insertAdjacentHTML("beforeend", '<div class="scpic">'+icon(g.ic)+'</div><p class="ginfo">CHOOSE A LEVEL</p>');
+    body.insertAdjacentHTML("beforeend", '<div class="scpic">'+(g.dress ? W.icon(W.byId("jumper-red")) : icon(g.ic))+'</div><p class="ginfo">CHOOSE A LEVEL</p>');
     const wrap = document.createElement("div");
     wrap.className = "levels";
     LEVELS.forEach((L,i)=>{
@@ -115,23 +116,30 @@
       b.onclick = ()=> play(g, i);
       wrap.appendChild(b);
     });
+    if (g.dress){
+      const f = document.createElement("button");
+      f.className = "lvl lfree";
+      f.innerHTML = '<span class="st">👕</span><span class="ln">FREE DRESS UP<small>DRESS YOUR ELF YOUR WAY</small></span>';
+      f.onclick = ()=> dressUp(()=>levels(g));
+      wrap.appendChild(f);
+    }
     body.appendChild(wrap);
   }
 
   function play(g, lv){
     screen(g.name + " · " + LEVELS[lv].name, ()=>levels(g));
     const token = playToken;
-    g.fn(lv, (msg, d, coins)=>{ if (token === playToken && ov.classList.contains("show")) win(g, lv, msg, d, coins); });
+    g.fn(lv, (msg, d, coins, img, keep)=>{ if (token === playToken && ov.classList.contains("show")) win(g, lv, msg, d, coins, img, keep); });
   }
 
-  function win(g, lv, msg, d, coins){
+  function win(g, lv, msg, d, coins, img, keep){
     if (coins === undefined) coins = LEVELS[lv].coins;
     K.add(coins);
     E.confetti();
     screen(g.name + " · " + LEVELS[lv].name, ()=>levels(g));
     cheerEl.classList.remove("show");
     const el = cheerElf();
-    body.innerHTML = '<div class="gwin"><div class="winelf"><img class="bigelf jump" src="'+elfImg(el)+'" alt=""><span class="bub" style="color:'+el.ink+'">'+phrase(el)+'</span></div><b>'+msg+'</b><div class="earn">+'+C(coins)+'</div></div>';
+    body.innerHTML = '<div class="gwin"><div class="winelf"><img class="bigelf jump" src="'+(img || elfImg(el))+'" alt=""><span class="bub" style="color:'+el.ink+'">'+phrase(el)+'</span></div><b>'+msg+'</b><div class="earn">+'+C(coins)+'</div></div>';
     const w = body.firstChild;
     const next = K.PETS.find(p=>!K.owned().includes(p.id));
     if (next){
@@ -141,6 +149,7 @@
         : '<p class="ginfo">YOU CAN BUY A NEW ELF!</p>');
     }
     const mk = (txt, cls, fn)=>{ const b=document.createElement("button"); b.className="gbtn "+cls; b.innerHTML=txt; b.onclick=fn; w.appendChild(b); };
+    if (keep) mk("👕 KEEP THIS LOOK", "pink", function(){ keep(); this.textContent = "✓ SAVED!"; this.disabled = true; cheer(); });
     mk("PLAY AGAIN", "", ()=>play(g, lv));
     mk(K.HAT + " MY ELVES", "blue", ()=>shop(()=>levels(g)));
     mk("MORE GAMES", "alt", menu);
@@ -153,6 +162,13 @@
     body.insertAdjacentHTML("beforeend",
       '<div class="wallet">'+C(coins)+'</div>' +
       '<p class="ginfo">PLAY GAMES AND OPEN DOORS TO GET COINS.<br>USE YOUR COINS TO BUY NEW ELVES!</p>');
+    const mine = K.PETS.find(p=>p.id === buddy);
+    if (mine){
+      const d = document.createElement("button");
+      d.className = "gbtn pink"; d.textContent = "👕 DRESS UP " + mine.name;
+      d.onclick = ()=> dressUp(()=>shop(prev));
+      body.appendChild(d);
+    }
     const grid = document.createElement("div");
     grid.className = "pets";
     K.PETS.forEach(p=>{
@@ -508,6 +524,118 @@
       });
     }
     round();
+  }
+
+
+  const W = window.WARDROBE;
+  const model = ()=> K.PETS.find(p=>p.id === K.buddy()) || null;
+  const said = (it, withColor)=> (withColor && it.color && !it.word.startsWith(it.color) ? it.color + " " : "") + it.word;
+
+  function dressGame(lv, done){
+    const pet = model() || K.PETS[0];
+    const nReq = [4,5,6][lv], nExtra = [2,3,6][lv];
+    const slots = shuffle(W.SLOTS.map(x=>x.id)).slice(0, nReq);
+    const requests = slots.map(sl=> shuffle(W.ITEMS.filter(i=>i.slot === sl))[0]);
+    const used = new Set(requests.map(r=>r.word));
+    let extras = [];
+    if (lv < 2){
+      shuffle(W.ITEMS.filter(i=>!slots.includes(i.slot))).forEach(i=>{ if (extras.length < nExtra && !used.has(i.word)){ extras.push(i); used.add(i.word); } });
+    } else {
+      const pool = W.ITEMS.filter(i=>slots.includes(i.slot) && !requests.includes(i));
+      const twins = shuffle(pool.filter(i=>requests.some(r=>r.word === i.word)));
+      extras = twins.concat(shuffle(pool.filter(i=>!twins.includes(i)))).slice(0, nExtra);
+    }
+    const tray = shuffle(requests.concat(extras));
+    const queue = shuffle(requests);
+    const outfit = {};
+    body.insertAdjacentHTML("beforeend", '<div class="dstage"><div class="delf"></div><span class="bub dbub"></span></div><div class="dtray"></div><div class="gprog"></div>');
+    const stage = body.querySelector(".delf"), bub = body.querySelector(".dbub"), trayEl = body.querySelector(".dtray"), prog = body.querySelector(".gprog");
+    bub.style.color = pet.ink;
+    const draw = ()=>{ stage.innerHTML = W.svg(pet, outfit); };
+    const ask = ()=>{ const r = queue[0]; bub.textContent = (r.slot === "held" ? "GIVE ME THE " : "PUT ON MY ") + said(r, lv === 2) + "!"; prog.textContent = (nReq - queue.length) + " / " + nReq; };
+    let busy = false;
+    tray.forEach(it=>{
+      const b = document.createElement("button");
+      b.className = "ditem";
+      b.innerHTML = W.icon(it) + (lv === 0 ? '<small>' + it.word + '</small>' : '');
+      b.setAttribute("aria-label", said(it, true));
+      b.onclick = ()=>{
+        if (busy || !queue.length) return;
+        const r = queue[0];
+        if (it === r){
+          busy = true;
+          outfit[it.slot] = it.id;
+          b.classList.add("used"); b.disabled = true;
+          draw();
+          stage.animate([{transform:"scale(1)"},{transform:"scale(1.06)"},{transform:"scale(1)"}],{duration:350});
+          queue.shift();
+          if (!queue.length){
+            bub.textContent = "I LOOK GREAT!";
+            prog.textContent = nReq + " / " + nReq;
+            const look = Object.assign({}, outfit);
+            setTimeout(()=> done("WELL DONE!", 0, LEVELS[lv].coins, W.url(pet, look), model() ? ()=>K.setLook(pet.id, look) : null), 1000);
+            return;
+          }
+          bub.textContent = "THANK YOU!";
+          setTimeout(()=>{ busy = false; ask(); }, 800);
+        } else {
+          busy = true;
+          shake(b);
+          bub.textContent = "NO! THAT'S THE " + said(it, lv === 2) + ".";
+          setTimeout(()=>{ busy = false; ask(); }, 1300);
+        }
+      };
+      trayEl.appendChild(b);
+    });
+    draw();
+    ask();
+  }
+
+  function dressUp(back){
+    const pet = model();
+    screen("DRESS UP", back);
+    if (!pet){
+      body.insertAdjacentHTML("beforeend", '<div class="gwin"><div class="scpic">'+W.icon(W.byId("jumper-red"))+'</div><b>FIRST, BUY AN ELF!</b><p class="ginfo">THEN YOU CAN DRESS IT YOUR WAY.</p></div>');
+      const b = document.createElement("button"); b.className = "gbtn blue"; b.innerHTML = K.HAT + " MY ELVES"; b.onclick = ()=> shop(back);
+      body.appendChild(b);
+      return;
+    }
+    const outfit = Object.assign({}, K.look(pet.id) || {});
+    let tab = W.SLOTS[0].id;
+    body.insertAdjacentHTML("beforeend", '<div class="dstage"><div class="delf"></div><span class="bub dbub"></span></div><div class="dtabs"></div><div class="dtray free"></div><div class="dbtns"></div>');
+    const stage = body.querySelector(".delf"), bub = body.querySelector(".dbub"), tabs = body.querySelector(".dtabs"), trayEl = body.querySelector(".dtray"), btns = body.querySelector(".dbtns");
+    bub.style.color = pet.ink;
+    bub.textContent = "DRESS ME!";
+    const draw = ()=>{ stage.innerHTML = W.svg(pet, outfit); };
+    function drawTabs(){
+      tabs.innerHTML = "";
+      W.SLOTS.forEach(sl=>{
+        const b = document.createElement("button");
+        b.className = "dtab" + (sl.id === tab ? " on" : "") + (outfit[sl.id] ? " has" : "");
+        b.innerHTML = W.icon(W.ITEMS.find(i=>i.slot === sl.id)) + '<small>' + sl.name + '</small>';
+        b.onclick = ()=>{ tab = sl.id; drawTabs(); drawTray(); };
+        tabs.appendChild(b);
+      });
+    }
+    function drawTray(){
+      trayEl.innerHTML = "";
+      W.ITEMS.filter(i=>i.slot === tab).forEach(it=>{
+        const b = document.createElement("button");
+        b.className = "ditem" + (outfit[tab] === it.id ? " sel" : "");
+        b.innerHTML = W.icon(it) + '<small>' + said(it, true) + '</small>';
+        b.onclick = ()=>{
+          if (outfit[tab] === it.id) delete outfit[tab]; else outfit[tab] = it.id;
+          bub.textContent = outfit[tab] ? phrase(pet) : "OK!";
+          draw(); drawTabs(); drawTray();
+        };
+        trayEl.appendChild(b);
+      });
+    }
+    const mk = (txt, cls, fn)=>{ const b = document.createElement("button"); b.className = "gbtn " + cls; b.textContent = txt; b.onclick = fn; btns.appendChild(b); return b; };
+    mk("👕 KEEP THIS LOOK", "pink", ()=>{ K.setLook(pet.id, Object.assign({}, outfit)); bub.textContent = "LOOKING GOOD!"; cheer(); E.confetti(); });
+    mk("ORIGINAL CLOTHES", "alt", ()=>{ K.setLook(pet.id, null); Object.keys(outfit).forEach(k=>delete outfit[k]); stage.innerHTML = '<img src="'+K.elfURL(pet)+'" alt="">'; bub.textContent = "BACK TO NORMAL!"; drawTabs(); drawTray(); });
+    mk("TAKE IT ALL OFF", "alt", ()=>{ Object.keys(outfit).forEach(k=>delete outfit[k]); bub.textContent = "BRRR! I'M COLD!"; draw(); drawTabs(); drawTray(); });
+    draw(); drawTabs(); drawTray();
   }
 
   const R = window.READINGS, P = window.POSTCARDS;
