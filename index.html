@@ -294,7 +294,7 @@
   .pill.cards.dot::after{content:"";position:absolute;top:-3px;right:-3px;width:12px;height:12px;border-radius:50%;background:var(--red);border:2px solid #fff}
   footer .privlink{margin:10px 3px 0}
   .visits{margin:12px auto 2px;display:block;width:fit-content;background:#fff;border-radius:999px;padding:7px 14px;font:800 12.5px/1.3 "Nunito",sans-serif;color:var(--ink);box-shadow:0 2px 0 #e4ddca}
-  .visits[hidden],#vTotalWrap[hidden]{display:none}
+  .visits[hidden]{display:none}
   .visits b{color:var(--red2)}
   footer .privlink[hidden]{display:none}
   .sharemsg{display:block;margin:10px auto 0;max-width:320px;font-weight:800;font-size:13px;color:var(--elf2);word-break:break-all}
@@ -420,7 +420,7 @@
   </header>
   <div class="band"></div>
   <div class="grid" id="grid"></div>
-  <footer>El Palau School · Christmas 2026<div class="visits" id="visits" hidden>👀 VISITS TODAY: <b id="vToday">·</b><span id="vTotalWrap" hidden> &nbsp;·&nbsp; SINCE 1 DECEMBER: <b id="vTotal">·</b></span></div><button class="privlink" id="shareBtn">🔗 Share</button> <button class="privlink" id="privBtn">🍪 Privacy &amp; cookies</button></footer>
+  <footer>El Palau School · Christmas 2026<div class="visits" id="visits" hidden>👀 VISITS FROM 1 DECEMBER: <b id="vTotal">·</b></div><button class="privlink" id="shareBtn">🔗 Share</button> <button class="privlink" id="privBtn">🍪 Privacy &amp; cookies</button></footer>
 </main>
 
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
@@ -911,12 +911,11 @@
     const call = (verb, key)=> fetch(COUNTER + "/" + verb + "/" + NS + "/" + key, { cache:"no-store" })
       .then(r=> r.ok ? r.json() : (r.status === 404 ? { value:0 } : Promise.reject()))
       .then(j=> Number(j.value) || 0);
-    const verb = hit ? "hit" : "get";
-    Promise.all([ call(verb, "day-" + ds), fromDec ? call(verb, "since-dec-1") : Promise.resolve(null) ])
-      .then(([day, total])=>{
+    if (!fromDec) return;
+    call(hit ? "hit" : "get", "since-dec-1")
+      .then(total=>{
         if (hit){ try{ localStorage.setItem("palau-elves-counted", ds); }catch(e){} }
-        document.getElementById("vToday").textContent = day.toLocaleString("en");
-        if (total !== null){ document.getElementById("vTotal").textContent = total.toLocaleString("en"); document.getElementById("vTotalWrap").hidden = false; }
+        document.getElementById("vTotal").textContent = total.toLocaleString("en");
         box.hidden = false;
       })
       .catch(()=>{});
