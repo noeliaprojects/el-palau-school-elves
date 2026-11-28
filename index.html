@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://abacus.jasoncameron.dev; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>El Palau School Elves</title>
@@ -293,6 +293,9 @@
   .pill.cards[hidden]{display:none}
   .pill.cards.dot::after{content:"";position:absolute;top:-3px;right:-3px;width:12px;height:12px;border-radius:50%;background:var(--red);border:2px solid #fff}
   footer .privlink{margin:10px 3px 0}
+  .visits{margin:12px auto 2px;display:block;width:fit-content;background:#fff;border-radius:999px;padding:7px 14px;font:800 12.5px/1.3 "Nunito",sans-serif;color:var(--ink);box-shadow:0 2px 0 #e4ddca}
+  .visits[hidden],#vTotalWrap[hidden]{display:none}
+  .visits b{color:var(--red2)}
   footer .privlink[hidden]{display:none}
   .sharemsg{display:block;margin:10px auto 0;max-width:320px;font-weight:800;font-size:13px;color:var(--elf2);word-break:break-all}
   .sharemsg[hidden]{display:none}
@@ -417,7 +420,7 @@
   </header>
   <div class="band"></div>
   <div class="grid" id="grid"></div>
-  <footer>El Palau School · Christmas 2026<br><button class="privlink" id="shareBtn">🔗 Share</button> <button class="privlink" id="privBtn">🍪 Privacy &amp; cookies</button></footer>
+  <footer>El Palau School · Christmas 2026<div class="visits" id="visits" hidden>👀 VISITS TODAY: <b id="vToday">·</b><span id="vTotalWrap" hidden> &nbsp;·&nbsp; SINCE 1 DECEMBER: <b id="vTotal">·</b></span></div><button class="privlink" id="shareBtn">🔗 Share</button> <button class="privlink" id="privBtn">🍪 Privacy &amp; cookies</button></footer>
 </main>
 
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
@@ -457,13 +460,15 @@
     <p>No pedimos nombre, correo, fotos ni ningún otro dato personal. No hay registro ni cuentas de usuario.</p>
     <h3>Qué se guarda en tu dispositivo</h3>
     <p>Para recordar el progreso, el navegador guarda en este dispositivo:</p>
-    <ul><li>las puertas del calendario que ya se han abierto</li><li>las monedas</li><li>los elfos conseguidos, el elfo elegido y la ropa que le pones</li><li>las lecturas hechas y los días en que se ha leído</li><li>las postales recibidas</li></ul>
+    <ul><li>las puertas del calendario que ya se han abierto</li><li>las monedas</li><li>los elfos conseguidos, el elfo elegido y la ropa que le pones</li><li>las lecturas hechas y los días en que se ha leído</li><li>las postales recibidas</li><li>si este dispositivo ya ha sumado hoy una visita al contador</li></ul>
     <p>Esta información se queda en el dispositivo y no se envía a ningún sitio. Ni la academia ni nadie más puede verla.</p>
     <p>Si se instala como app, el dispositivo guarda también una copia de la web para que cargue más rápido y funcione sin conexión.</p>
     <h3>Publicidad y seguimiento</h3>
-    <p>No hay anuncios ni estadísticas de visitas, y la web no usa servicios de otras empresas aparte del alojamiento. Todo, también las letras y los dibujos, se carga desde la propia web.</p>
+    <p>No hay anuncios ni seguimiento. Todo, también las letras y los dibujos, se carga desde la propia web.</p>
     <h3>Alojamiento</h3>
     <p>La web está alojada en GitHub Pages, de GitHub, Inc. Como en cualquier web, GitHub registra la dirección IP de los visitantes por motivos de seguridad. Puedes leer su <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">declaración de privacidad</a>.</p>
+    <h3>Contador de visitas</h3>
+    <p>Abajo de la página se ve cuántas visitas ha tenido el calendario. Para eso, cada dispositivo suma 1 a un contador público (Abacus, abacus.jasoncameron.dev) como máximo una vez al día. No se envía ningún nombre ni dato personal; como cualquier web, ese servicio puede ver la dirección IP de la conexión.</p>
     <h3>Borrar los datos</h3>
     <p>Puedes borrar todo lo guardado en este dispositivo con este botón o borrando los datos del navegador.</p>
     <button class="gbtn red" id="wipeBtn">Borrar mis datos de este dispositivo</button>
@@ -894,6 +899,28 @@
     catch(e){ shareMsg.textContent = shareUrl; }
     shareMsg.hidden = false;
   });
+
+  const COUNTER = "https://abacus.jasoncameron.dev", NS = "el-palau-school-elves";
+  (function visits(){
+    const box = document.getElementById("visits");
+    const t = today(), ds = t.y + "-" + String(t.m).padStart(2,"0") + "-" + String(t.d).padStart(2,"0");
+    const fromDec = ds >= YEAR + "-12-01";
+    let counted = null;
+    try{ counted = localStorage.getItem("palau-elves-counted"); }catch(e){}
+    const hit = !TEST && counted !== ds;
+    const call = (verb, key)=> fetch(COUNTER + "/" + verb + "/" + NS + "/" + key, { cache:"no-store" })
+      .then(r=> r.ok ? r.json() : (r.status === 404 ? { value:0 } : Promise.reject()))
+      .then(j=> Number(j.value) || 0);
+    const verb = hit ? "hit" : "get";
+    Promise.all([ call(verb, "day-" + ds), fromDec ? call(verb, "since-dec-1") : Promise.resolve(null) ])
+      .then(([day, total])=>{
+        if (hit){ try{ localStorage.setItem("palau-elves-counted", ds); }catch(e){} }
+        document.getElementById("vToday").textContent = day.toLocaleString("en");
+        if (total !== null){ document.getElementById("vTotal").textContent = total.toLocaleString("en"); document.getElementById("vTotalWrap").hidden = false; }
+        box.hidden = false;
+      })
+      .catch(()=>{});
+  })();
 
   window.ELVES = { ICONS, WORDS, svg, confetti, today, unlockedUpTo, isTest: ()=> TEST };
 })();
