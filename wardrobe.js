@@ -16,10 +16,10 @@ window.WARDROBE = (function(){
   const tunic = c => sleeves(c) + `<path d="M37 64H63L68 96L63.5 92L59 96L54.5 92L50 96L45.5 92L41 96L36.5 92L32 96Z" fill="${c}"/><path d="M38 64L44 71L50 64L56 71L62 64z" fill="#fbf7ee"/>`;
   const elfHat = c => `<path d="M28 37Q33 6 64 4Q84 4 91 19Q74 12 69 37z" fill="${c}"/><rect x="26" y="31" width="48" height="9" rx="4.5" fill="#fbf7ee"/><circle cx="91" cy="19" r="6" fill="#fbf7ee" stroke="#e3dccb"/>`;
   const scarf = c => `<rect x="36" y="62" width="28" height="6" rx="3" fill="${c}"/><rect x="55" y="66" width="6" height="15" rx="2" fill="${c}"/><path d="M40 62v6M46 62v6M52 62v6M55 72h6M55 77h6" stroke="#fff" stroke-width="1.6"/>`;
-  const mitten = (c, x, t) => `<ellipse cx="${x}" cy="87" rx="6" ry="6.5" fill="${c}"/><circle cx="${x + t}" cy="84" r="2.6" fill="${c}"/><rect x="${x - 5}" y="91.5" width="10" height="3.5" rx="1.5" fill="#fff" stroke="#e4ddca" stroke-width=".8"/>`;
+  const mitten = (c, x, d) => `<g transform="rotate(${41 * d} ${x} 87)"><ellipse cx="${x}" cy="88.5" rx="5.5" ry="6.5" fill="${c}"/><circle cx="${x + 4.8 * d}" cy="87" r="2.6" fill="${c}"/><rect x="${x - 5.5}" y="80" width="11" height="3.8" rx="1.6" fill="#fff" stroke="#e4ddca" stroke-width=".8"/></g>`;
   const tights = c => `<rect x="40" y="88" width="7" height="16" fill="#fff" stroke="#e4ddca" stroke-width=".8"/><rect x="53" y="88" width="7" height="16" fill="#fff" stroke="#e4ddca" stroke-width=".8"/><path d="M40 91h7M40 96h7M40 101h7M53 91h7M53 96h7M53 101h7" stroke="${c}" stroke-width="2.6"/>`;
   const elfShoes = c => `<path d="M48.5 108.5H38Q31.5 108.5 29.5 104.8Q28.6 102.4 30 101Q32 103.4 35.5 103Q37 102 38.5 102H48.5Q49.2 105.2 48.5 108.5z" fill="${c}"/><path d="M51.5 108.5H62Q68.5 108.5 70.5 104.8Q71.4 102.4 70 101Q68 103.4 64.5 103Q63 102 61.5 102H51.5Q50.8 105.2 51.5 108.5z" fill="${c}"/><path d="M39 102.6h9M52 102.6h9" stroke="rgba(255,255,255,.35)" stroke-width="1.1"/><circle cx="30" cy="100.6" r="2" fill="#f2b632"/><circle cx="70" cy="100.6" r="2" fill="#f2b632"/>`;
-  const glove = x => `<circle cx="${x}" cy="88" r="5.5" fill="#7b4fc9"/>` + [-3.5,-1.2,1.2,3.5].map(dx=>`<rect x="${x+dx-1.1}" y="80.5" width="2.2" height="6" rx="1.1" fill="#7b4fc9"/>`).join("");
+  const glove = (x, d = 0) => `<g transform="rotate(${41 * d} ${x} 87)"><circle cx="${x}" cy="86" r="5.5" fill="#7b4fc9"/>` + [-3.5,-1.2,1.2,3.5].map(dx=>`<rect x="${x+dx-1.1}" y="88" width="2.2" height="6.5" rx="1.1" fill="#7b4fc9"/>`).join("") + `<rect x="${x - 5.5}" y="80" width="11" height="3.4" rx="1.5" fill="#5b36a0"/></g>`;
   const belt = c => `<rect x="35" y="79" width="30" height="5" fill="${c}"/><rect x="46" y="78" width="8" height="7" rx="1" fill="none" stroke="#f2b632" stroke-width="2"/>`;
 
   const ITEMS = [
@@ -67,10 +67,10 @@ window.WARDROBE = (function(){
     { id:"belt-black", slot:"waist", word:"BELT", color:"BLACK", draw:()=>belt("#2a2420") },
     { id:"belt-brown", slot:"waist", word:"BELT", color:"BROWN", draw:()=>belt("#6b3f20") },
 
-    { id:"mittens-red",   slot:"hands", word:"MITTENS", color:"RED",   draw:()=>mitten("#d8392f", 24, -4.5) + mitten("#d8392f", 76, 4.5), vb:"14 77 36 20", iconDraw:()=>mitten("#d8392f", 24, -4.5) + mitten("#d8392f", 40, 4.5) },
-    { id:"mittens-green", slot:"hands", word:"MITTENS", color:"GREEN", draw:()=>mitten("#2f9e5b", 24, -4.5) + mitten("#2f9e5b", 76, 4.5), vb:"14 77 36 20", iconDraw:()=>mitten("#2f9e5b", 24, -4.5) + mitten("#2f9e5b", 40, 4.5) },
+    { id:"mittens-red",   slot:"hands", word:"MITTENS", color:"RED",   draw:()=>mitten("#d8392f", 24, 1) + mitten("#d8392f", 76, -1), vb:"14 77 36 20", iconDraw:()=>mitten("#d8392f", 24, 1) + mitten("#d8392f", 40, -1) },
+    { id:"mittens-green", slot:"hands", word:"MITTENS", color:"GREEN", draw:()=>mitten("#2f9e5b", 24, 1) + mitten("#2f9e5b", 76, -1), vb:"14 77 36 20", iconDraw:()=>mitten("#2f9e5b", 24, 1) + mitten("#2f9e5b", 40, -1) },
     { id:"gloves",        slot:"hands", word:"GLOVES", color:"PURPLE",
-      draw:()=>glove(24) + glove(76), vb:"14 77 36 20", iconDraw:()=>glove(24) + glove(40) },
+      draw:()=>glove(24, 1) + glove(76, -1), vb:"14 77 36 20", iconDraw:()=>glove(24, 1) + glove(40, -1) },
 
     { id:"tights-red",   slot:"legs", word:"TIGHTS", color:"RED",   draw:()=>tights("#d8392f"), iconExtra:`<rect x="39" y="85" width="22" height="5" rx="1.5" fill="#d8392f"/><rect x="47" y="88" width="6" height="4" fill="#fff"/>` },
     { id:"tights-green", slot:"legs", word:"TIGHTS", color:"GREEN", draw:()=>tights("#2f9e5b"), iconExtra:`<rect x="39" y="85" width="22" height="5" rx="1.5" fill="#2f9e5b"/><rect x="47" y="88" width="6" height="4" fill="#fff"/>` },
