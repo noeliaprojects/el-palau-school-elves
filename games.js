@@ -641,7 +641,7 @@
   const R = window.READINGS, P = window.POSTCARDS;
   const BOOK = '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 14c8-3 16-3 24 2v38c-8-5-16-5-24-2z" fill="#3d63c9"/><path d="M56 14c-8-3-16-3-24 2v38c8-5 16-5 24-2z" fill="#2a4596"/><path d="M12 18c6-2 12-1 17 2v28c-5-3-11-4-17-2zM52 18c-6-2-12-1-17 2v28c5-3 11-4 17-2z" fill="#fbf7ee"/><path d="M16 26h9M16 32h9M16 38h9M39 26h9M39 32h9M39 38h9" stroke="#cfc6b4" stroke-width="2"/><path d="M44 8v14l4-3 4 3V8z" fill="#d8392f"/></svg>';
   const ENVELOPE = '<svg class="ci" viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="14" width="52" height="36" rx="5" fill="#fbf7ee"/><path d="M8 17l24 18 24-18" stroke="#d8392f" stroke-width="5" fill="none" stroke-linejoin="round"/><circle cx="48" cy="42" r="6" fill="#f2b632"/></svg>';
-  const RK = { days:"palau-elves-readdays", done:"palau-elves-readdone", cards:"palau-elves-cards" };
+  const RK = { days:"palau-elves-readdays", done:"palau-elves-readdone", cards:"palau-elves-cards", order:"palau-elves-cardorder" };
   const lsGet = (k, d)=>{ try{ const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } };
   const lsSet = (k, v)=>{ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} };
   const RLEVELS = [
@@ -674,12 +674,23 @@
     if (E.isTest()) return P.PLACES.map((_, i)=>({ i, by: buddyId(), seen:true }));
     return lsGet(RK.cards, []);
   }
+  function cardOrder(){
+    let o = lsGet(RK.order, null);
+    const ok = Array.isArray(o) && o.length === FINAL && o.every(n=>Number.isInteger(n) && n >= 0 && n < FINAL) && new Set(o).size === FINAL;
+    if (!ok){
+      o = Array.from({length: FINAL}, (_, n)=>n);
+      for (let k = o.length - 1; k > 0; k--){ const j = Math.floor(Math.random() * (k + 1)); [o[k], o[j]] = [o[j], o[k]]; }
+      lsSet(RK.order, o);
+    }
+    return o;
+  }
   function deliver(){
     if (E.isTest() || !K.buddy()) return [];
     const st = streak(), cards = lsGet(RK.cards, []), today = todayStr(), added = [];
     let regular = cards.filter(c=>c.i < FINAL).length;
     if (today <= LAST_DAY){
-      while (regular < st.earned){ const c = { i: regular, by: buddyId(), seen:false }; cards.push(c); added.push(c); regular++; }
+      const order = cardOrder();
+      while (regular < st.earned){ const c = { i: order[regular], by: buddyId(), seen:false }; cards.push(c); added.push(c); regular++; }
     }
     if (st.earned >= 1 && today >= LAST_DAY && !cards.some(c=>c.i === FINAL)){
       const c = { i: FINAL, by: buddyId(), seen:false }; cards.push(c); added.push(c);
@@ -938,8 +949,10 @@
     }
     const g = document.createElement("div");
     g.className = "pcgrid";
-    P.PLACES.forEach((pl, i)=>{
-      const c = cards.find(x=>x.i === i);
+    const got = cards.filter(c=>c.i < FINAL).map(c=>c.i);
+    const slots = got.concat(P.PLACES.map((_, i)=>i).filter(i=>i < FINAL && !got.includes(i)), [FINAL]);
+    slots.forEach(i=>{
+      const pl = P.PLACES[i], c = cards.find(x=>x.i === i);
       const b = document.createElement("button");
       if (c){
         b.className = "pcmini" + (c.seen ? "" : " new");
