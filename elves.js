@@ -7,10 +7,17 @@
   const HAT = '<svg class="ci hat-ic" viewBox="0 0 120 120" aria-hidden="true"><path d="M18 92Q36 20 96 16Q80 40 92 92z" fill="#2f9e5b"/><rect x="10" y="86" width="90" height="20" rx="10" fill="#d8392f"/><circle cx="98" cy="16" r="12" fill="#fbf7ee"/></svg>';
   const COIN = '<svg class="ci" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.5" fill="#f2b632" stroke="#c48f1c" stroke-width="2"/><path d="M10 5l1.5 3 3.3.4-2.4 2.3.6 3.3L10 12.4 7 14l.6-3.3-2.4-2.3 3.3-.4z" fill="#fff6d6"/></svg>';
 
+  const star = (x, y, r, c) => `<path d="M${x} ${y-r}L${x+r*.3} ${y-r*.3}L${x+r} ${y}L${x+r*.3} ${y+r*.3}L${x} ${y+r}L${x-r*.3} ${y+r*.3}L${x-r} ${y}L${x-r*.3} ${y-r*.3}z" fill="${c}"/>`;
+  const twinkle = (x, y, r, c, delay) => `<g>${star(x, y, r, c)}<animate attributeName="opacity" values="0;1;0" dur="1.8s" begin="${delay}s" repeatCount="indefinite"/></g>`;
+  const LEGEND = {
+    back: `<defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".45" stop-color="#f2b632"/><stop offset="1" stop-color="#c98a12"/></linearGradient><radialGradient id="la"><stop offset="0" stop-color="#fff6c8" stop-opacity=".95"/><stop offset=".6" stop-color="#ffe17a" stop-opacity=".45"/><stop offset="1" stop-color="#ffe17a" stop-opacity="0"/></radialGradient></defs><ellipse cx="50" cy="58" rx="49" ry="54" fill="url(#la)"/><path d="M37 66Q28 90 24 104H76Q72 90 63 66z" fill="#7b4fc9"/><path d="M24 104H76" stroke="#f2b632" stroke-width="3"/>`,
+    front: twinkle(12, 22, 4.5, "#fff", 0) + twinkle(90, 50, 3.5, "#fff6c8", .6) + twinkle(10, 72, 3, "#fff", 1.1) + twinkle(88, 96, 4, "#fff", .3) + twinkle(30, 8, 3, "#fff6c8", 1.4) + twinkle(14, 100, 2.6, "#fff6c8", .9)
+  };
+
   function elfSVG(o){
     const sk = o.skin, body = o.body, shoes = o.shoes || "#1f7342", band = o.band || "#fbf7ee";
     const acc = o.acc || [];
-    let s = "";
+    let s = o.legend ? LEGEND.back : "";
     s += `<path d="M46 106H34c-6 0-9-4-7-7 2 2 4 2 6 0h13z" fill="${shoes}"/><path d="M54 106h12c6 0 9-4 7-7-2 2-4 2-6 0H54z" fill="${shoes}"/>`;
     s += `<rect x="40" y="90" width="7" height="14" fill="#fff"/><rect x="53" y="90" width="7" height="14" fill="#fff"/>`;
     s += `<path d="M40 94h7M40 100h7M53 94h7M53 100h7" stroke="${o.legs || "#d8392f"}" stroke-width="3"/>`;
@@ -42,6 +49,7 @@
     const tipX = o.tip === "left" ? 9 : 91;
     s += `<rect x="26" y="31" width="48" height="9" rx="4.5" fill="${band}"/>`;
     if (acc.includes("bell")) s += `<path d="M${tipX-5} 24q0-8 5-8t5 8z" fill="#f2b632"/><circle cx="${tipX}" cy="24" r="1.6" fill="#b8862a"/>`;
+    else if (acc.includes("starpom")) s += star(tipX, 19, 8, "#fff6c8") + star(tipX, 19, 5, "#f2b632");
     else s += `<circle cx="${tipX}" cy="19" r="6" fill="${o.pom || "#fbf7ee"}"/>`;
     if (acc.includes("holly")) s += `<ellipse cx="33" cy="30" rx="6" ry="3" fill="#2f9e5b" transform="rotate(-30 33 30)"/><ellipse cx="42" cy="30" rx="6" ry="3" fill="#3a9a63" transform="rotate(30 42 30)"/><circle cx="37" cy="33" r="2.3" fill="#d8392f"/><circle cx="40" cy="34" r="2.3" fill="#d8392f"/>`;
     if (acc.includes("bow")) s += `<path d="M60 35l-8-5v10zM60 35l8-5v10z" fill="#ff7eb6"/><circle cx="60" cy="35" r="2.5" fill="#e05597"/>`;
@@ -55,6 +63,7 @@
     if (acc.includes("candycane")) s += `<path d="M78 98V72a5 5 0 0 0-10 0" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M78 98V72a5 5 0 0 0-10 0" stroke="#d8392f" stroke-width="4" fill="none" stroke-dasharray="3 3"/>`;
     if (acc.includes("headphones")) s += `<path d="M28 46Q27 16 50 15Q73 16 72 46" stroke="#2a2420" stroke-width="3" fill="none"/><rect x="23" y="40" width="9" height="14" rx="4" fill="${o.phones}"/><rect x="68" y="40" width="9" height="14" rx="4" fill="${o.phones}"/>`;
     if (acc.includes("present")) s += `<rect x="15" y="80" width="14" height="12" rx="1.5" fill="#3d63c9"/><rect x="20.5" y="80" width="3" height="12" fill="#f2b632"/><path d="M22 80c-3-4-7-2-4 0zM22 80c3-4 7-2 4 0z" fill="#f2b632"/>`;
+    if (o.legend) s += `<path d="M40 34l1.5-11 5 6 3.5-9 3.5 9 5-6 1.5 11z" fill="#ffe17a" stroke="#c98a12" stroke-width="1.1" stroke-linejoin="round"/><circle cx="50" cy="30" r="2" fill="#d8392f"/><circle cx="44.5" cy="31" r="1.3" fill="#3d63c9"/><circle cx="55.5" cy="31" r="1.3" fill="#2f9e5b"/><circle cx="50" cy="20" r="1.3" fill="#fff"/>` + LEGEND.front;
     return '<svg viewBox="0 0 100 112" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
   }
 
@@ -70,13 +79,14 @@
     { id:"sparkle", ink:"#c2357a", about:"LOVES PINK", say:["FABULOUS!", "WOW, WOW, WOW!", "SO PRETTY!", "YOU SHINE!"], name:"SPARKLE", price:100, skin:"#c98f63", hat:"#ff7eb6", body:"#ff7eb6", hair:"#2a2420", long:true, shoes:"#e05597", legs:"#ff7eb6", acc:["bow","candycane"] },
     { id:"tinsel", ink:"#a86400", about:"A PARTY ELF", say:["PARTY TIME!", "WOO-HOO!", "LET'S DANCE!", "SHINY!"],  name:"TINSEL",  price:120, skin:"#f3c9a8", hat:"#f2b632", band:"#d8392f", body:"#e09a1e", hair:"#d9692a", shoes:"#a5241c", acc:["tinsel","present"] },
     { id:"blitz", ink:"#c4570f", about:"LOVES MUSIC", say:["ROCK ON!", "YEAH!", "AWESOME!", "THAT'S MY SONG!"],   name:"BLITZ",   price:140, skin:"#8d5a3b", hat:"#f07a24", body:"#f07a24", hair:"#2a2420", shoes:"#2a2420", legs:"#f07a24", acc:["headphones"], phones:"#3d63c9" },
-    { id:"grandpa", ink:"#a5241c", about:"THE OLDEST ELF", say:["OH HO HO!", "SPLENDID!", "VERY GOOD!", "WELL DONE, KIDDO!"], name:"GRANDPA", price:160, skin:"#f3c9a8", hat:"#d8392f", body:"#a5241c", hair:"#e9e9e9", tip:"left", acc:["beard","glasses"] }
+    { id:"grandpa", ink:"#a5241c", about:"THE OLDEST ELF", say:["OH HO HO!", "SPLENDID!", "VERY GOOD!", "WELL DONE, KIDDO!"], name:"GRANDPA", price:160, skin:"#f3c9a8", hat:"#d8392f", body:"#a5241c", hair:"#e9e9e9", tip:"left", acc:["beard","glasses"] },
+    { id:"aurora", legend:true, ink:"#a8740a", about:"THE LEGENDARY ELF", say:["LEGENDARY!", "YOU'RE PURE GOLD!", "SHINE ON, SUPERSTAR!", "MAGNIFICENT!"], name:"AURORA", price:5000, skin:"#f6d2ae", hat:"url(#lg)", band:"#fffdf2", body:"url(#lg)", hair:"#fff1b8", long:true, shoes:"#b8860b", legs:"#f2b632", belt:"#7b4fc9", collar:"#fffdf2", acc:["starpom"] }
   ];
 
   let defaultHat = "";
   const listeners = [];
   const K = {
-    COIN, HAT, PETS, elfSVG,
+    COIN, HAT, PETS, elfSVG, LEGEND,
     elfURL: p => {
       const look = K.look(p.id);
       return (look && window.WARDROBE) ? window.WARDROBE.url(p, look) : "data:image/svg+xml;charset=utf-8," + encodeURIComponent(elfSVG(p));

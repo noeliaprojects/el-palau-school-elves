@@ -104,8 +104,8 @@ window.WARDROBE = (function(){
   function svg(p, look){
     const o = look || {};
     const it = slot => o[slot] ? byId(o[slot]) : null;
-    const sk = p.skin, hair = p.hair || "#8a5530";
-    let s = "";
+    const sk = p.skin, hair = p.hair || "#8a5530", L = p.legend && window.ELFKIT ? window.ELFKIT.LEGEND : null;
+    let s = L ? L.back : "";
     if (p.long) s += `<path d="M30 40Q22 66 35 70Q32 52 37 42zM70 40Q78 66 65 70Q68 52 63 42z" fill="${hair}"/>`;
     s += `<rect x="40" y="88" width="7" height="16" rx="2" fill="${PJ}" stroke="${PJL}"/><rect x="53" y="88" width="7" height="16" rx="2" fill="${PJ}" stroke="${PJL}"/>`;
     if (it("legs")) s += it("legs").draw();
@@ -128,6 +128,7 @@ window.WARDROBE = (function(){
     const head = it("head");
     if (!head || !head.covers) s += `<path d="M29.5 42Q30 22 50 22Q70 22 70.5 42Q64 30 50 30Q36 30 29.5 42z" fill="${hair}"/><path d="M48 23q4-6 9-3" stroke="${hair}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
     if (head) s += head.draw();
+    if (L) s += L.front;
     return '<svg viewBox="0 0 100 112" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
   }
   const url = (p, look) => "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg(p, look));

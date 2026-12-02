@@ -46,6 +46,7 @@ window.POSTCARDS = (function(){
   ];
 
   const LINES = {
+    aurora:  p => `I flew over ${p.sight} and everything turned gold for a second. Legendary!`,
     jingle:  p => `I rang my little bell next to ${p.sight}. Ding ding!`,
     holly:   p => `Everybody here is very kind. A girl showed me ${p.sight} and I gave her a big hug.`,
     pepper:  p => `This morning I ran all the way to ${p.sight}. I was super fast!`,

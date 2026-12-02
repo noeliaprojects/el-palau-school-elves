@@ -161,7 +161,7 @@
     const owned = K.owned(), buddy = K.buddy(), coins = K.coins();
     body.insertAdjacentHTML("beforeend",
       '<div class="wallet">'+C(coins)+'</div>' +
-      '<p class="ginfo">PLAY GAMES AND OPEN DOORS TO GET COINS.<br>USE YOUR COINS TO BUY NEW ELVES!</p>');
+      '<p class="ginfo">PLAY GAMES AND READ TO GET COINS.<br>USE YOUR COINS TO BUY NEW ELVES!</p>');
     const mine = K.PETS.find(p=>p.id === buddy);
     if (mine){
       const d = document.createElement("button");
@@ -174,8 +174,9 @@
     K.PETS.forEach(p=>{
       const has = owned.includes(p.id);
       const card = document.createElement("div");
-      card.className = "pet" + (has ? " has" : "") + (buddy === p.id ? " buddy" : "");
-      card.innerHTML = '<img src="'+K.elfURL(p)+'" alt="">' + '<b>'+(has ? p.name : "???")+'</b>' + (has ? '<small style="color:'+p.ink+'">'+p.about+'</small>' : '');
+      card.className = "pet" + (has ? " has" : "") + (buddy === p.id ? " buddy" : "") + (p.legend ? " legend" : "");
+      if (p.legend) card.innerHTML = '<span class="lgtag">★ LEGENDARY ★</span><img src="'+K.elfURL(p)+'" alt=""><div class="lgtxt"><b>'+(has ? p.name : "THE LEGENDARY ELF")+'</b><small>'+(has ? "THE SHINIEST ELF IN THE WORLD" : "THE RAREST, SHINIEST ELF EVER. ONLY THE BEST READERS WILL GET IT!")+'</small></div>';
+      else card.innerHTML = '<img src="'+K.elfURL(p)+'" alt="">' + '<b>'+(has ? p.name : "???")+'</b>' + (has ? '<small style="color:'+p.ink+'">'+p.about+'</small>' : '');
       const b = document.createElement("button");
       if (buddy === p.id){ b.className = "pbtn on"; b.textContent = "★ MY ELF"; b.disabled = true; }
       else if (has){ b.className = "pbtn"; b.textContent = "CHOOSE"; b.onclick = ()=>{ K.choose(p.id); shop(prev); }; }
@@ -183,7 +184,7 @@
         b.className = "pbtn buy"; b.innerHTML = "BUY · " + C(p.price);
         b.onclick = ()=>{ if (K.buy(p.id)){ E.confetti(); newElf(p, prev); } };
       } else { b.className = "pbtn no"; b.innerHTML = C(p.price); b.disabled = true; }
-      card.appendChild(b);
+      if (p.legend) card.querySelector(".lgtxt").appendChild(b); else card.appendChild(b);
       grid.appendChild(card);
     });
     body.appendChild(grid);
@@ -376,7 +377,7 @@
     const queue = pick(total);
     const missed = new Set();
     const nOpts = [3,4,6][lv];
-    const timed = lv === 2, SECONDS = 7;
+    const timed = lv === 2, SECONDS = 4;
     const reverse = lv === 2;
     let score = 0, right = 0;
     body.insertAdjacentHTML("beforeend",
@@ -645,11 +646,20 @@
   const lsGet = (k, d)=>{ try{ const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } };
   const lsSet = (k, v)=>{ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} };
   const RLEVELS = [
-    { name:"EASY",   who:"AGES 5 TO 7: SENTENCES",          stars:"★",    coins:5,  cls:"l0" },
-    { name:"EASY+",  who:"AGES 7 TO 9: SHORT TEXTS",        stars:"★★",   coins:8,  cls:"lt" },
-    { name:"MEDIUM", who:"AGES 9 TO 13: STORIES",           stars:"★★★",   coins:10, cls:"l1" },
-    { name:"HARD",   who:"TEENAGERS",                       stars:"★★★★",  coins:20, cls:"l2" }
+    { name:"EASY",   who:"SENTENCES WITH PICTURES",          stars:"★",    coins:5,  cls:"l0" },
+    { name:"EASY+",  who:"SHORT TEXTS WITH PICTURES",        stars:"★★",   coins:10,  cls:"lt" },
+    { name:"MEDIUM", who:"STORIES AND ELF MATCHING",           stars:"★★★",   coins:30, cls:"l1" },
+    { name:"HARD",   who:"REAL FACTS, MATCHING AND GAPS",                       stars:"★★★★",  coins:100, cls:"l2" }
   ];
+  const GAP_COINS = 150;
+  const KINDS = {
+    text:  { key:"",   label:"READ AND ANSWER", icon:"📖" },
+    match: { key:"-m", label:"MATCH THE ELVES", icon:"🧩" },
+    gap:   { key:"-g", label:"FILL THE GAPS",   icon:"✏️" }
+  };
+  const kindsFor = lv => lv === 3 ? ["text","match","gap"] : lv === 2 ? ["text","match"] : ["text"];
+  const doneKey = (lv, d, kind)=> lv + "-" + d + KINDS[kind || "text"].key;
+  const readCoins = (lv, kind)=> kind === "gap" ? GAP_COINS : RLEVELS[lv].coins;
   const REGULAR = P.PLACES.length - 1, FINAL = P.PLACES.length - 1, LAST_DAY = "2026-12-24";
   const pad2 = n => String(n).padStart(2,"0");
   const todayStr = ()=>{ const t = E.today(); return t.y + "-" + pad2(t.m) + "-" + pad2(t.d); };
@@ -734,7 +744,7 @@
     RLEVELS.forEach((L,i)=>{
       const b = document.createElement("button");
       b.className = "lvl " + L.cls;
-      b.innerHTML = '<span class="st">'+L.stars+'</span><span class="ln">'+L.name+'<small>'+L.who+'</small></span><span class="lc">+'+C(L.coins)+'</span>';
+      b.innerHTML = '<span class="st">'+L.stars+'</span><span class="ln">'+L.name+'<small>'+L.who+'</small></span><span class="lc">+'+C(L.coins)+(i >= 2 ? '<small>UP TO +'+kindsFor(i).reduce((a,k)=>a+readCoins(i,k),0)+' A DAY</small>' : '')+'</span>';
       b.onclick = ()=> dayList(i);
       wrap.appendChild(b);
     });
@@ -754,11 +764,12 @@
     g.className = "rgrid";
     for (let d=1; d<=24; d++){
       const b = document.createElement("button");
-      const ok = done.includes(lv + "-" + d), open = d <= upTo;
-      b.className = "rday" + (ok ? " ok" : "") + (open ? "" : " lock");
-      b.innerHTML = '<b>'+d+'</b><small>'+(ok ? "✓" : open ? "DEC" : "🔒")+'</small>';
+      const kinds = kindsFor(lv), n = kinds.filter(k=>done.includes(doneKey(lv, d, k))).length;
+      const ok = n === kinds.length, open = d <= upTo;
+      b.className = "rday" + (ok ? " ok" : n ? " part" : "") + (open ? "" : " lock");
+      b.innerHTML = '<b>'+d+'</b><small>'+(ok ? "✓" : !open ? "🔒" : n ? n + "/" + kinds.length : "DEC")+'</small>';
       b.disabled = !open;
-      b.onclick = ()=> lv === 0 ? readEasy(d) : lv === 1 ? readPics(d) : readText(lv, d);
+      b.onclick = ()=> lv === 0 ? readEasy(d) : lv === 1 ? readPics(d) : dayMenu(lv, d);
       g.appendChild(b);
     }
     body.appendChild(g);
@@ -832,9 +843,26 @@
     round();
   }
 
+  function dayMenu(lv, day){
+    screen(RLEVELS[lv].name + " · " + day + " DEC", ()=>dayList(lv));
+    const done = lsGet(RK.done, []);
+    body.insertAdjacentHTML("beforeend", '<p class="ginfo">CHOOSE AN EXERCISE. EACH ONE GIVES YOU COINS!</p>');
+    const wrap = document.createElement("div");
+    wrap.className = "kinds";
+    kindsFor(lv).forEach(k=>{
+      const ok = done.includes(doneKey(lv, day, k));
+      const b = document.createElement("button");
+      b.className = "kind k" + k + (ok ? " ok" : "");
+      b.innerHTML = '<span class="ki">'+KINDS[k].icon+'</span><span class="kn">'+KINDS[k].label+'</span><span class="lc">'+(ok ? "✓ DONE" : "+" + C(readCoins(lv, k)))+'</span>';
+      b.onclick = ()=> k === "match" ? readMatch(lv, day) : k === "gap" ? readGap(day) : readText(lv, day);
+      wrap.appendChild(b);
+    });
+    body.appendChild(wrap);
+  }
+
   function readText(lv, day){
     const r = (lv === 2 ? R.medium : R.hard)[day-1];
-    screen(RLEVELS[lv].name + " · " + day + " DEC", ()=>dayList(lv));
+    screen(RLEVELS[lv].name + " · " + day + " DEC", ()=>dayMenu(lv, day));
     const box = document.createElement("div");
     box.className = "rcard";
     box.innerHTML = '<h3></h3><p class="rtext"></p>';
@@ -847,7 +875,7 @@
     body.appendChild(go);
 
     function questions(){
-      screen(RLEVELS[lv].name + " · " + day + " DEC", ()=>dayList(lv));
+      screen(RLEVELS[lv].name + " · " + day + " DEC", ()=>dayMenu(lv, day));
       const items = r.q.map(q=>({ q:q[0], tf: typeof q[1] === "boolean", ans: typeof q[1] === "boolean" ? (q[1] ? "True" : "False") : q[1][0], opts: typeof q[1] === "boolean" ? ["True","False"] : q[1] }));
       const queue = items.slice();
       let right = 0;
@@ -881,24 +909,127 @@
     }
   }
 
-  function finishReading(lv, day){
+  function readMatch(lv, day){
+    const m = (lv === 2 ? R.match.medium : R.match.hard)[day-1];
+    const head = RLEVELS[lv].name + " · " + day + " DEC";
+    screen(head, ()=>dayMenu(lv, day));
+    const L = "ABCDEFGH";
+    const used = new Set();
+    let i = 0;
+    body.insertAdjacentHTML("beforeend", '<div class="rcard"><h3></h3><p class="rtask"></p></div><div class="mperson"></div><div class="gprog"></div><div class="mopts"></div>');
+    body.querySelector("h3").textContent = m.t;
+    body.querySelector(".rtask").textContent = m.task;
+    const who = body.querySelector(".mperson"), list = body.querySelector(".mopts"), prog = body.querySelector(".gprog");
+    const btns = m.opts.map(([title, text], k)=>{
+      const b = document.createElement("button");
+      b.className = "mopt";
+      b.innerHTML = '<span class="ml">'+L[k]+'</span><span class="mt"><b></b><span></span></span>';
+      b.querySelector("b").textContent = title;
+      b.querySelector(".mt span").textContent = text;
+      b.onclick = ()=> pick(k, b);
+      list.appendChild(b);
+      return b;
+    });
+    function show(){
+      const [id, text] = m.people[i], el = elfById(id);
+      who.innerHTML = '<img src="'+elfImg(el)+'" alt=""><div><b style="color:'+el.ink+'">'+el.name+'</b><p></p></div>';
+      who.querySelector("p").textContent = text;
+      who.classList.remove("pop"); void who.offsetWidth; who.classList.add("pop");
+      prog.textContent = (i + 1) + " / " + m.people.length + " · WHICH ONE IS BEST FOR " + el.name + "?";
+    }
+    let busy = false;
+    function pick(k, b){
+      if (busy || used.has(k)) return;
+      if (k === m.ans[i]){
+        busy = true;
+        used.add(k);
+        const el = elfById(m.people[i][0]);
+        b.classList.add("done");
+        b.querySelector(".ml").innerHTML = '<img src="'+elfImg(el)+'" alt="">';
+        i++;
+        if (i < m.people.length){ cheer(); setTimeout(()=>{ busy = false; if (who.isConnected){ show(); who.scrollIntoView({behavior:"smooth", block:"center"}); } }, 900); }
+        else setTimeout(()=>{ if (who.isConnected) finishReading(lv, day, "match"); }, 900);
+      } else {
+        b.classList.remove("bad"); void b.offsetWidth; b.classList.add("bad");
+      }
+    }
+    show();
+  }
+
+  function readGap(day){
+    const g = R.gap[day-1], lv = 3;
+    screen("HARD · " + day + " DEC", ()=>dayMenu(lv, day));
+    const L = "ABCDEFGH";
+    const order = shuffle(g.s.map((_, k)=>k));
+    const filled = new Set();
+    let active = 0;
+    body.insertAdjacentHTML("beforeend", '<div class="rcard"><h3></h3><p class="rtask">Some sentences are missing from the text. Tap a gap, then choose the sentence that fits. There is one extra sentence you don\'t need.</p><p class="rtext gtext"></p></div><div class="gprog"></div><div class="mopts gsents"></div>');
+    body.querySelector("h3").textContent = g.t;
+    const txt = body.querySelector(".gtext"), list = body.querySelector(".gsents"), prog = body.querySelector(".gprog");
+    const gaps = [];
+    g.text.split(/(\{\d\})/).forEach(part=>{
+      const mm = part.match(/^\{(\d)\}$/);
+      if (mm){
+        const n = +mm[1] - 1, b = document.createElement("button");
+        b.className = "gap"; b.textContent = " " + (n + 1) + " ";
+        b.onclick = ()=>{ if (!filled.has(n)){ active = n; mark(); } };
+        gaps[n] = b; txt.appendChild(b);
+      } else txt.appendChild(document.createTextNode(part));
+    });
+    function mark(){
+      gaps.forEach((b, n)=> b.classList.toggle("on", n === active && !filled.has(n)));
+      prog.textContent = filled.size + " / " + gaps.length + (filled.size < gaps.length ? " · CHOOSE THE SENTENCE FOR GAP " + (active + 1) : "");
+    }
+    let busy = false;
+    order.forEach((k, pos)=>{
+      const b = document.createElement("button");
+      b.className = "mopt";
+      b.innerHTML = '<span class="ml">'+L[pos]+'</span><span class="mt"><span></span></span>';
+      b.querySelector(".mt span").textContent = g.s[k];
+      b.onclick = ()=>{
+        if (busy || b.classList.contains("done")) return;
+        if (g.ans[active] === k){
+          busy = true;
+          filled.add(active);
+          const sp = document.createElement("span");
+          sp.className = "gap ok"; sp.textContent = g.s[k];
+          gaps[active].replaceWith(sp); gaps[active] = sp;
+          b.classList.add("done");
+          if (filled.size === gaps.length){ mark(); setTimeout(()=>{ if (txt.isConnected) finishReading(lv, day, "gap"); }, 1200); return; }
+          cheer();
+          active = gaps.findIndex((_, n)=>!filled.has(n));
+          mark();
+          setTimeout(()=>{ busy = false; if (txt.isConnected) gaps[active].scrollIntoView({behavior:"smooth", block:"center"}); }, 700);
+        } else {
+          b.classList.remove("bad"); void b.offsetWidth; b.classList.add("bad");
+        }
+      };
+      list.appendChild(b);
+    });
+    mark();
+  }
+
+  function finishReading(lv, day, kind){
+    kind = kind || "text";
     const wasOpen = streak().earned >= 1;
-    const done = lsGet(RK.done, []);
-    if (!done.includes(lv + "-" + day)){ done.push(lv + "-" + day); lsSet(RK.done, done); }
+    const done = lsGet(RK.done, []), key = doneKey(lv, day, kind);
+    const first = !done.includes(key);
+    if (first){ done.push(key); lsSet(RK.done, done); }
     const days = lsGet(RK.days, []), today = todayStr();
     if (!days.includes(today)){ days.push(today); lsSet(RK.days, days); }
-    const coins = RLEVELS[lv].coins;
+    const coins = first ? readCoins(lv, kind) : 0;
     K.add(coins);
     const added = deliver();
     updateCardsBtn();
     E.confetti();
     cheerEl.classList.remove("show");
-    screen("READING · " + RLEVELS[lv].name, ()=>dayList(lv));
+    const back2 = lv >= 2 ? ()=>dayMenu(lv, day) : ()=>dayList(lv);
+    screen("READING · " + RLEVELS[lv].name, back2);
     const el = cheerElf();
-    body.innerHTML = '<div class="gwin"><div class="winelf"><img class="bigelf jump" src="'+elfImg(el)+'" alt=""><span class="bub" style="color:'+el.ink+'">'+phrase(el)+'</span></div><b>GREAT READING!</b><div class="earn">+'+C(coins)+'</div></div>' + stripHTML();
+    body.innerHTML = '<div class="gwin"><div class="winelf"><img class="bigelf jump" src="'+elfImg(el)+'" alt=""><span class="bub" style="color:'+el.ink+'">'+phrase(el)+'</span></div><b>GREAT READING!</b>'+(first ? '<div class="earn">+'+C(coins)+'</div>' : '<p class="ginfo">YOU ALREADY GOT THE COINS FOR THIS ONE. TRY A NEW READING!</p>')+'</div>' + stripHTML();
     const w = body.querySelector(".gwin");
     const mk = (txt, cls, fn)=>{ const b = document.createElement("button"); b.className = "gbtn " + cls; b.innerHTML = txt; b.onclick = fn; body.appendChild(b); };
-    mk("READ MORE", "", ()=>dayList(lv));
+    mk("READ MORE", "", back2);
     if (tripOpen()) mk(ENVELOPE + " MY POSTCARDS", "blue", ()=>postcards());
     mk("MORE GAMES", "alt", menu);
     if (added.length){
