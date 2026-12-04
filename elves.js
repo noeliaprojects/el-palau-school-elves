@@ -124,7 +124,7 @@
     coins: ()=> get(K_COINS, 0),
     owned: ()=> get(K_PETS, []),
     buddy: ()=> get(K_BUDDY, null),
-    firstElfDay: ()=> get(K_FIRST, null),
+    firstElfDay: ()=> get(K_FIRST, null) || (get(K_PETS, []).length ? "2026-11-01" : null),
     add(n){
       if (!n) return;
       set(K_COINS, K.coins() + n);

@@ -704,9 +704,8 @@
 
   function streak(){
     const days = [...new Set(lsGet(RK.days, []))].sort();
-    const first = K.firstElfDay();
     let run = 0, earned = 0, prev = null;
-    days.filter(d=>first && d >= first).forEach(d=>{
+    days.filter(d=>d >= "2026-12-01").forEach(d=>{
       run = (prev !== null && dayIndex(d) - dayIndex(prev) === 1) ? run + 1 : 1;
       if (run === 2){ earned++; run = 0; }
       prev = d;
