@@ -22,6 +22,11 @@ window.WARDROBE = (function(){
   const glove = (x, d = 0) => `<g transform="rotate(${41 * d} ${x} 87)"><circle cx="${x}" cy="86" r="5.5" fill="#7b4fc9"/>` + [-3.5,-1.2,1.2,3.5].map(dx=>`<rect x="${x+dx-1.1}" y="88" width="2.2" height="6.5" rx="1.1" fill="#7b4fc9"/>`).join("") + `<rect x="${x - 5.5}" y="80" width="11" height="3.4" rx="1.5" fill="#5b36a0"/></g>`;
   const belt = c => `<rect x="35" y="79" width="30" height="5" fill="${c}"/><rect x="46" y="78" width="8" height="7" rx="1" fill="none" stroke="#f2b632" stroke-width="2"/>`;
 
+  const DYES = [["BLACK","#2a2420"],["BROWN","#8a5530"],["BLONDE","#f2d16b"],["RED","#c8461f"],["WHITE","#f4f0e6"],["PINK","#ff7eb6"],["BLUE","#4f8ee8"],["GREEN","#3fae6a"],["PURPLE","#8a5cd6"],["ORANGE","#f08a24"]].map(([color, hex])=>({
+    id:"dye-" + color.toLowerCase(), slot:"hc", word:"HAIR DYE", color, hex, vb:"0 0 40 40",
+    draw:()=>`<rect x="15" y="4" width="10" height="7" rx="2" fill="#3b2a1e"/><path d="M13 13h14l3 6v15a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4V19z" fill="${hex}" stroke="rgba(0,0,0,.25)" stroke-width="1.2"/><rect x="13" y="21" width="14" height="9" rx="2" fill="#fff" opacity=".85"/><path d="M16 25.5h8" stroke="${hex}" stroke-width="2.4" stroke-linecap="round"/>`
+  }));
+
   const ITEMS = [
     { id:"hat-green",  slot:"head", word:"HAT", color:"GREEN",  covers:true, draw:()=>elfHat("#2f9e5b") },
     { id:"hat-red",    slot:"head", word:"HAT", color:"RED",    covers:true, draw:()=>elfHat("#d8392f") },
@@ -99,14 +104,26 @@ window.WARDROBE = (function(){
     { id:"bell", slot:"held", vb:"69 74 22 24", word:"BELL", color:"GOLD",
       draw:()=>`<path d="M74 92q0-12 6-12t6 12z" fill="#f2b632"/><rect x="72.5" y="91" width="15" height="2.5" rx="1.2" fill="#d89a1c"/><circle cx="80" cy="95" r="1.8" fill="#b8862a"/><path d="M80 80v-3" stroke="#d8392f" stroke-width="2"/>` }
   ];
+  ITEMS.push(...DYES);
   const byId = id => ITEMS.find(i=>i.id === id);
+  const HAIRK = ()=> window.ELFKIT.HAIR;
+  const hairOf = (p, look)=>{
+    const o = look || {}, d = o.hc ? byId(o.hc) : null;
+    return { style: HAIRK().style(o.hs || HAIRK().of(p)), color: d ? d.hex : (p.hair || "#8a5530") };
+  };
+  function headIcon(p, style, color){
+    const sk = p.skin;
+    const S = HAIRK().style(style);
+    return '<svg viewBox="8 4 84 74" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' + S.back(color) + `<path d="M31 45L14 35L31 55z" fill="${sk}"/><path d="M69 45L86 35L69 55z" fill="${sk}"/><circle cx="50" cy="46" r="21" fill="${sk}"/>` + S.side(color) + `<ellipse cx="43" cy="48" rx="2.8" ry="3.4" fill="#2a2420"/><ellipse cx="57" cy="48" rx="2.8" ry="3.4" fill="#2a2420"/><path d="M46 55.5q4 4 8 0" stroke="#7a3b2e" stroke-width="2" fill="none" stroke-linecap="round"/>` + S.top(color) + '</svg>';
+  }
 
   function svg(p, look){
     const o = look || {};
     const it = slot => o[slot] ? byId(o[slot]) : null;
-    const sk = p.skin, hair = p.hair || "#8a5530", L = p.legend && window.ELFKIT ? window.ELFKIT.LEGEND : null;
+    const sk = p.skin, L = p.legend && window.ELFKIT ? window.ELFKIT.LEGEND : null;
+    const H = hairOf(p, o), hair = H.color;
     let s = L ? L.back : "";
-    if (p.long) s += `<path d="M30 40Q22 66 35 70Q32 52 37 42zM70 40Q78 66 65 70Q68 52 63 42z" fill="${hair}"/>`;
+    s += H.style.back(hair);
     s += `<rect x="40" y="88" width="7" height="16" rx="2" fill="${PJ}" stroke="${PJL}"/><rect x="53" y="88" width="7" height="16" rx="2" fill="${PJ}" stroke="${PJL}"/>`;
     if (it("legs")) s += it("legs").draw();
     if (it("feet")) s += it("feet").draw();
@@ -119,14 +136,14 @@ window.WARDROBE = (function(){
     if (it("hands")) s += it("hands").draw();
     if (it("held")) s += it("held").draw();
     s += `<path d="M31 45L14 35L31 55z" fill="${sk}"/><path d="M69 45L86 35L69 55z" fill="${sk}"/><circle cx="50" cy="46" r="21" fill="${sk}"/>`;
-    s += `<path d="M29.5 40Q28 52 35 51Q33 45 38 39zM70.5 40Q72 52 65 51Q67 45 62 39z" fill="${hair}"/>`;
+    s += H.style.side(hair);
     s += `<ellipse cx="43" cy="48" rx="2.8" ry="3.4" fill="#2a2420"/><ellipse cx="57" cy="48" rx="2.8" ry="3.4" fill="#2a2420"/><circle cx="44" cy="46.8" r="1" fill="#fff"/><circle cx="58" cy="46.8" r="1" fill="#fff"/>`;
     s += `<circle cx="37" cy="54" r="3.8" fill="#f3a7a0" opacity=".7"/><circle cx="63" cy="54" r="3.8" fill="#f3a7a0" opacity=".7"/>`;
     if ((p.acc || []).includes("beard")) s += `<path d="M31 49Q31 76 50 78Q69 76 69 49Q62 60 50 58Q38 60 31 49z" fill="#fbfbfb" stroke="#e3e3e3"/><path d="M42 57q8-5 16 0q-8 3-16 0z" fill="#fff" stroke="#e3e3e3"/>`;
     else s += `<path d="M46 55.5q4 4 8 0" stroke="#7a3b2e" stroke-width="2" fill="none" stroke-linecap="round"/>`;
     if (it("face")) s += it("face").draw();
     const head = it("head");
-    if (!head || !head.covers) s += `<path d="M29.5 42Q30 22 50 22Q70 22 70.5 42Q64 30 50 30Q36 30 29.5 42z" fill="${hair}"/><path d="M48 23q4-6 9-3" stroke="${hair}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+    if (!head || !head.covers) s += H.style.top(hair);
     if (head) s += head.draw();
     if (L) s += L.front;
     return '<svg viewBox="0 0 100 112" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>';
@@ -136,5 +153,5 @@ window.WARDROBE = (function(){
     const vb = item.vb || SLOTS.find(s=>s.id === item.slot).vb;
     return '<svg viewBox="' + vb + '" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' + (item.iconExtra || "") + (item.iconDraw ? item.iconDraw() : item.draw()) + '</svg>';
   }
-  return { SLOTS, ITEMS, byId, svg, url, icon };
+  return { SLOTS, ITEMS, DYES, byId, svg, url, icon, headIcon, hairOf };
 })();

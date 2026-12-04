@@ -535,8 +535,8 @@
   function dressGame(lv, done){
     const pet = model() || K.PETS[0];
     const nReq = [4,5,6][lv], nExtra = [2,3,6][lv];
-    const slots = shuffle(W.SLOTS.map(x=>x.id)).slice(0, nReq);
-    const requests = slots.map(sl=> shuffle(W.ITEMS.filter(i=>i.slot === sl))[0]);
+    const slots = shuffle(W.SLOTS.map(x=>x.id).concat("hc")).slice(0, nReq);
+    const requests = slots.map(sl=> shuffle(W.ITEMS.filter(i=>i.slot === sl && !(sl === "hc" && i.hex === pet.hair)))[0]);
     const used = new Set(requests.map(r=>r.word));
     let extras = [];
     if (lv < 2){
@@ -553,7 +553,7 @@
     const stage = body.querySelector(".delf"), bub = body.querySelector(".dbub"), trayEl = body.querySelector(".dtray"), prog = body.querySelector(".gprog");
     bub.style.color = pet.ink;
     const draw = ()=>{ stage.innerHTML = W.svg(pet, outfit); };
-    const ask = ()=>{ const r = queue[0]; bub.textContent = (r.slot === "held" ? "GIVE ME THE " : "PUT ON MY ") + said(r, lv === 2) + "!"; prog.textContent = (nReq - queue.length) + " / " + nReq; };
+    const ask = ()=>{ const r = queue[0]; bub.textContent = r.slot === "hc" ? "DYE MY HAIR " + r.color + "!" : (r.slot === "held" ? "GIVE ME THE " : "PUT ON MY ") + said(r, lv === 2) + "!"; prog.textContent = (nReq - queue.length) + " / " + nReq; };
     let busy = false;
     tray.forEach(it=>{
       const b = document.createElement("button");
@@ -577,7 +577,7 @@
             setTimeout(()=> done("WELL DONE!", 0, LEVELS[lv].coins, W.url(pet, look), model() ? ()=>K.setLook(pet.id, look) : null), 1000);
             return;
           }
-          bub.textContent = "THANK YOU!";
+          bub.textContent = it.slot === "hc" ? "I LOVE MY NEW HAIR!" : "THANK YOU!";
           setTimeout(()=>{ busy = false; ask(); }, 800);
         } else {
           busy = true;
@@ -608,8 +608,16 @@
     bub.style.color = pet.ink;
     bub.textContent = "DRESS ME!";
     const draw = ()=>{ stage.innerHTML = W.svg(pet, outfit); };
+    const CLOTHES = W.SLOTS.map(x=>x.id);
+    const hairNow = ()=> W.hairOf(pet, outfit);
     function drawTabs(){
       tabs.innerHTML = "";
+      const h = document.createElement("button");
+      const H = hairNow();
+      h.className = "dtab" + (tab === "hair" ? " on" : "") + (outfit.hs || outfit.hc ? " has" : "");
+      h.innerHTML = W.headIcon(pet, H.style.id, H.color) + '<small>HAIR</small>';
+      h.onclick = ()=>{ tab = "hair"; drawTabs(); drawTray(); };
+      tabs.appendChild(h);
       W.SLOTS.forEach(sl=>{
         const b = document.createElement("button");
         b.className = "dtab" + (sl.id === tab ? " on" : "") + (outfit[sl.id] ? " has" : "");
@@ -620,6 +628,33 @@
     }
     function drawTray(){
       trayEl.innerHTML = "";
+      if (tab === "hair"){
+        const H = hairNow(), def = K.HAIR.of(pet);
+        K.HAIR.STYLES.forEach(st=>{
+          const b = document.createElement("button");
+          b.className = "ditem" + (H.style.id === st.id ? " sel" : "");
+          b.innerHTML = W.headIcon(pet, st.id, H.color) + '<small>' + st.name + '</small>';
+          b.onclick = ()=>{
+            if (st.id === def) delete outfit.hs; else outfit.hs = st.id;
+            bub.textContent = st.id === "bald" ? "SO SHINY!" : phrase(pet);
+            draw(); drawTabs(); drawTray();
+          };
+          trayEl.appendChild(b);
+        });
+        trayEl.insertAdjacentHTML("beforeend", '<p class="dsep">HAIR DYE</p>');
+        W.DYES.forEach(it=>{
+          const b = document.createElement("button");
+          b.className = "ditem" + (outfit.hc === it.id ? " sel" : "");
+          b.innerHTML = W.icon(it) + '<small>' + it.color + '</small>';
+          b.onclick = ()=>{
+            if (outfit.hc === it.id || it.hex === pet.hair) delete outfit.hc; else outfit.hc = it.id;
+            bub.textContent = outfit.hc ? "I LOVE MY " + it.color + " HAIR!" : "MY NORMAL HAIR!";
+            draw(); drawTabs(); drawTray();
+          };
+          trayEl.appendChild(b);
+        });
+        return;
+      }
       W.ITEMS.filter(i=>i.slot === tab).forEach(it=>{
         const b = document.createElement("button");
         b.className = "ditem" + (outfit[tab] === it.id ? " sel" : "");
@@ -634,8 +669,8 @@
     }
     const mk = (txt, cls, fn)=>{ const b = document.createElement("button"); b.className = "gbtn " + cls; b.textContent = txt; b.onclick = fn; btns.appendChild(b); return b; };
     mk("👕 KEEP THIS LOOK", "pink", ()=>{ K.setLook(pet.id, Object.assign({}, outfit)); bub.textContent = "LOOKING GOOD!"; cheer(); E.confetti(); });
-    mk("ORIGINAL CLOTHES", "alt", ()=>{ K.setLook(pet.id, null); Object.keys(outfit).forEach(k=>delete outfit[k]); stage.innerHTML = '<img src="'+K.elfURL(pet)+'" alt="">'; bub.textContent = "BACK TO NORMAL!"; drawTabs(); drawTray(); });
-    mk("TAKE IT ALL OFF", "alt", ()=>{ Object.keys(outfit).forEach(k=>delete outfit[k]); bub.textContent = "BRRR! I'M COLD!"; draw(); drawTabs(); drawTray(); });
+    mk("ORIGINAL LOOK", "alt", ()=>{ K.setLook(pet.id, null); Object.keys(outfit).forEach(k=>delete outfit[k]); stage.innerHTML = '<img src="'+K.elfURL(pet)+'" alt="">'; bub.textContent = "BACK TO NORMAL!"; drawTabs(); drawTray(); });
+    mk("TAKE IT ALL OFF", "alt", ()=>{ CLOTHES.forEach(k=>delete outfit[k]); bub.textContent = "BRRR! I'M COLD!"; draw(); drawTabs(); drawTray(); });
     draw(); drawTabs(); drawTray();
   }
 

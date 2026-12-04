@@ -14,6 +14,28 @@
     front: twinkle(12, 22, 4.5, "#fff", 0) + twinkle(90, 50, 3.5, "#fff6c8", .6) + twinkle(10, 72, 3, "#fff", 1.1) + twinkle(88, 96, 4, "#fff", .3) + twinkle(30, 8, 3, "#fff6c8", 1.4) + twinkle(14, 100, 2.6, "#fff6c8", .9)
   };
 
+  const SB = c => `<path d="M29.5 40Q28 52 35 51Q33 45 38 39zM70.5 40Q72 52 65 51Q67 45 62 39z" fill="${c}"/>`;
+  const TOP = c => `<path d="M29.5 42Q30 22 50 22Q70 22 70.5 42Q64 30 50 30Q36 30 29.5 42z" fill="${c}"/><path d="M48 23q4-6 9-3" stroke="${c}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+  const circles = (pts, r, c) => pts.map(([x, y])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`).join("");
+  const braid = (x, c) => circles([[x,57],[x,64],[x,71],[x,78]], 3.6, c) + `<path d="M${x-3} 57.5q3 3 6 0M${x-3} 64.5q3 3 6 0M${x-3} 71.5q3 3 6 0" stroke="rgba(0,0,0,.18)" stroke-width="1" fill="none"/><rect x="${x-3}" y="81.5" width="6" height="3" rx="1.5" fill="#d8392f"/><path d="M${x-2.5} 84.5l2.5 5 2.5-5z" fill="${c}"/>`;
+  const HAIR = {
+    STYLES: [
+      { id:"short",    name:"SHORT",     back:()=>"",  side:SB, top:TOP },
+      { id:"long",     name:"LONG",      back:c=>`<path d="M30 40Q22 66 35 70Q32 52 37 42zM70 40Q78 66 65 70Q68 52 63 42z" fill="${c}"/>`, side:SB, top:TOP },
+      { id:"verylong", name:"VERY LONG", back:c=>`<path d="M30 38Q15 82 31 93Q29 64 37 42zM70 38Q85 82 69 93Q71 64 63 42z" fill="${c}"/>`, side:SB, top:TOP },
+      { id:"ponytail", name:"PONYTAIL",  back:c=>`<path d="M62 30Q88 30 84 60Q82 74 75 82Q79 62 68 46z" fill="${c}"/>`, side:SB, top:c=>TOP(c) + `<circle cx="67" cy="31" r="3" fill="#d8392f"/>` },
+      { id:"braids",   name:"BRAIDS",    back:()=>"",  side:c=>SB(c) + braid(31, c) + braid(69, c), top:TOP },
+      { id:"pigtails", name:"PIGTAILS",  back:()=>"",  side:c=>SB(c) + `<path d="M32 50Q17 51 15 68Q24 66 34 57zM68 50Q83 51 85 68Q76 66 66 57z" fill="${c}"/>` + circles([[31.5,52.5],[68.5,52.5]], 2.4, "#d8392f"), top:TOP },
+      { id:"curly",    name:"CURLY",     back:c=>circles([[29,52],[28.5,59],[31,65],[71,52],[71.5,59],[69,65]], 4.4, c), side:c=>circles([[30.5,40],[29.5,47],[69.5,40],[70.5,47]], 4.4, c), top:c=>TOP(c) + circles([[32,35],[37,28],[44,24],[51,22.5],[58,24],[64,28],[68.5,35]], 5.6, c) },
+      { id:"afro",     name:"AFRO",      back:c=>`<circle cx="50" cy="40" r="22" fill="${c}"/>` + circles(Array.from({length:14}, (_, k)=>{ const a = Math.PI * (k / 13) * 1.25 - Math.PI * 1.125; return [+(50 + 22 * Math.cos(a)).toFixed(1), +(42 + 22 * Math.sin(a)).toFixed(1)]; }), 8, c), side:c=>circles([[29.5,45],[70.5,45]], 5, c), top:c=>circles([[50,24],[39,27],[61,27]], 8, c) },
+      { id:"bun",      name:"BUN",       back:()=>"",  side:SB, top:c=>`<circle cx="50" cy="19" r="8" fill="${c}"/><path d="M42 22h16" stroke="#d8392f" stroke-width="2.4" stroke-linecap="round"/>` + TOP(c) },
+      { id:"mohawk",   name:"MOHAWK",    back:()=>"",  side:()=>"", top:c=>`<path d="M40 31L42 15L47 26L50 9L53 26L58 15L60 31Q50 26 40 31z" fill="${c}"/>` },
+      { id:"bald",     name:"BALD",      back:()=>"",  side:()=>"", top:()=>`<ellipse cx="42" cy="32" rx="6" ry="2.6" fill="#fff" opacity=".35" transform="rotate(-20 42 32)"/>` }
+    ],
+    style(id){ return this.STYLES.find(x=>x.id === id) || this.STYLES[0]; },
+    of(o){ return o.hs || (o.long ? "long" : "short"); }
+  };
+
   function elfSVG(o){
     const sk = o.skin, body = o.body, shoes = o.shoes || "#1f7342", band = o.band || "#fbf7ee";
     const acc = o.acc || [];
@@ -22,14 +44,15 @@
     s += `<rect x="40" y="90" width="7" height="14" fill="#fff"/><rect x="53" y="90" width="7" height="14" fill="#fff"/>`;
     s += `<path d="M40 94h7M40 100h7M53 94h7M53 100h7" stroke="${o.legs || "#d8392f"}" stroke-width="3"/>`;
     s += `<path d="M38 70L25 85M62 70L75 85" stroke="${body}" stroke-width="8" stroke-linecap="round"/>`;
-    if (o.long) s += `<path d="M30 40Q22 66 35 70Q32 52 37 42zM70 40Q78 66 65 70Q68 52 63 42z" fill="${o.hair}"/>`;
+    const HS = HAIR.style(HAIR.of(o));
+    if (o.hair) s += HS.back(o.hair);
     s += `<path d="M37 64H63L68 96L63.5 92L59 96L54.5 92L50 96L45.5 92L41 96L36.5 92L32 96Z" fill="${body}"/>`;
     s += `<rect x="35" y="79" width="30" height="5" fill="${o.belt || "#3b2a1e"}"/><rect x="46" y="78" width="8" height="7" rx="1" fill="none" stroke="#f2b632" stroke-width="2"/>`;
     s += `<path d="M38 64L44 71L50 64L56 71L62 64z" fill="${o.collar || band}"/>`;
     s += `<circle cx="24" cy="87" r="5" fill="${sk}"/><circle cx="76" cy="87" r="5" fill="${sk}"/>`;
     s += `<path d="M31 45L14 35L31 55z" fill="${sk}"/><path d="M69 45L86 35L69 55z" fill="${sk}"/>`;
     s += `<circle cx="50" cy="46" r="21" fill="${sk}"/>`;
-    if (o.hair) s += `<path d="M29.5 40Q28 52 35 51Q33 45 38 39zM70.5 40Q72 52 65 51Q67 45 62 39z" fill="${o.hair}"/>`;
+    if (o.hair) s += HS.side(o.hair);
     s += `<ellipse cx="43" cy="48" rx="2.8" ry="3.4" fill="#2a2420"/><ellipse cx="57" cy="48" rx="2.8" ry="3.4" fill="#2a2420"/>`;
     s += `<circle cx="44" cy="46.8" r="1" fill="#fff"/><circle cx="58" cy="46.8" r="1" fill="#fff"/>`;
     s += `<circle cx="37" cy="54" r="3.8" fill="#f3a7a0" opacity=".7"/><circle cx="63" cy="54" r="3.8" fill="#f3a7a0" opacity=".7"/>`;
@@ -68,25 +91,25 @@
   }
 
   const PETS = [
-    { id:"jingle", ink:"#b8322a", about:"LOVES BELLS", say:["DING DING! WELL DONE!", "JINGLE JINGLE!", "HOORAY!", "YOU ROCK!"],  name:"JINGLE",  price:15,  skin:"#f6d2ae", hat:"#2f9e5b", band:"#d8392f", body:"#d8392f", hair:"#8a5530", acc:["bell"] },
-    { id:"holly", ink:"#1f7342", about:"VERY KIND", say:["I'M SO PROUD OF YOU!", "LOVELY!", "YOU'RE SO CLEVER!", "GOOD JOB, FRIEND!"],   name:"HOLLY",   price:20,  skin:"#e8b48a", hat:"#d8392f", body:"#2f9e5b", hair:"#6b3f20", long:true, tip:"left", acc:["holly"] },
-    { id:"pepper", ink:"#2a4596", about:"LOVES SPORTS", say:["GOAL!", "HIGH FIVE!", "LET'S GO!", "YOU'RE A CHAMPION!"],  name:"PEPPER",  price:30,  skin:"#c98f63", hat:"#3d63c9", body:"#3d63c9", hair:"#2a2420", shoes:"#2a4596", legs:"#3d63c9", acc:["scarf"], scarf:"#d8392f" },
-    { id:"ginger", ink:"#8a4a20", about:"ALWAYS HUNGRY", say:["YUMMY!", "COOKIE TIME!", "DELICIOUS!", "SWEET AS A COOKIE!"],  name:"GINGER",  price:40,  skin:"#f3c9a8", hat:"#8a5530", band:"#f2b632", body:"#b36b33", hair:"#d9692a", shoes:"#6b3f20", acc:["freckles","cookie"] },
-    { id:"twinkle", ink:"#5a36a0", about:"A MAGIC ELF", say:["MAGIC!", "ABRACADABRA!", "SPARKLE, SPARKLE!", "YOU'RE A STAR!"], name:"TWINKLE", price:50,  skin:"#f6d2ae", hat:"#7b4fc9", body:"#7b4fc9", hair:"#f2d16b", long:true, shoes:"#5a36a0", legs:"#7b4fc9", tip:"left", acc:["wand"] },
-    { id:"coco", ink:"#6b3f20", about:"LOVES HOT CHOCOLATE", say:["NICE AND EASY!", "SO COOL!", "WARM HUGS!", "MMM, PERFECT!"],    name:"COCO",    price:60,  skin:"#8d5a3b", hat:"#6b3f20", band:"#fbf7ee", body:"#2f9e5b", hair:"#2a2420", acc:["mug"] },
-    { id:"buttons", ink:"#2a7a4a", about:"VERY SMART", say:["CORRECT!", "EXCELLENT!", "VERY SMART!", "TOP OF THE CLASS!"], name:"BUTTONS", price:70,  skin:"#e8b48a", hat:"#2f9e5b", body:"#2f9e5b", hair:"#8a5530", acc:["buttons","glasses"] },
-    { id:"snowy", ink:"#2f7fb5", about:"A BIT SHY", say:["BRRR... BRILLIANT!", "SNOW-TASTIC!", "OH! WELL DONE!", "COOL!"],   name:"SNOWY",   price:85,  skin:"#f6d2ae", hat:"#8cc4e8", band:"#ffffff", body:"#5aa6d6", hair:"#f4f0e6", long:true, shoes:"#3b7fb0", legs:"#5aa6d6", tip:"left", acc:["flake"] },
-    { id:"sparkle", ink:"#c2357a", about:"LOVES PINK", say:["FABULOUS!", "WOW, WOW, WOW!", "SO PRETTY!", "YOU SHINE!"], name:"SPARKLE", price:100, skin:"#c98f63", hat:"#ff7eb6", body:"#ff7eb6", hair:"#2a2420", long:true, shoes:"#e05597", legs:"#ff7eb6", acc:["bow","candycane"] },
-    { id:"tinsel", ink:"#a86400", about:"A PARTY ELF", say:["PARTY TIME!", "WOO-HOO!", "LET'S DANCE!", "SHINY!"],  name:"TINSEL",  price:120, skin:"#f3c9a8", hat:"#f2b632", band:"#d8392f", body:"#e09a1e", hair:"#d9692a", shoes:"#a5241c", acc:["tinsel","present"] },
-    { id:"blitz", ink:"#c4570f", about:"LOVES MUSIC", say:["ROCK ON!", "YEAH!", "AWESOME!", "THAT'S MY SONG!"],   name:"BLITZ",   price:140, skin:"#8d5a3b", hat:"#f07a24", body:"#f07a24", hair:"#2a2420", shoes:"#2a2420", legs:"#f07a24", acc:["headphones"], phones:"#3d63c9" },
-    { id:"grandpa", ink:"#a5241c", about:"THE OLDEST ELF", say:["OH HO HO!", "SPLENDID!", "VERY GOOD!", "WELL DONE, KIDDO!"], name:"GRANDPA", price:160, skin:"#f3c9a8", hat:"#d8392f", body:"#a5241c", hair:"#e9e9e9", tip:"left", acc:["beard","glasses"] },
-    { id:"aurora", legend:true, ink:"#a8740a", about:"THE LEGENDARY ELF", say:["LEGENDARY!", "YOU'RE PURE GOLD!", "SHINE ON, SUPERSTAR!", "MAGNIFICENT!"], name:"AURORA", price:5000, skin:"#f6d2ae", hat:"url(#lg)", band:"#fffdf2", body:"url(#lg)", hair:"#fff1b8", long:true, shoes:"#b8860b", legs:"#f2b632", belt:"#7b4fc9", collar:"#fffdf2", acc:["starpom"] }
+    { id:"jingle", ink:"#b8322a", about:"LOVES BELLS", say:["DING DING! WELL DONE!", "JINGLE JINGLE!", "HOORAY!", "YOU ROCK!"],  name:"JINGLE",  price:15,  skin:"#f6d2ae", hat:"#2f9e5b", band:"#d8392f", body:"#d8392f", hs:"long", hair:"#8a5530", acc:["bell"] },
+    { id:"holly", ink:"#1f7342", about:"VERY KIND", say:["I'M SO PROUD OF YOU!", "LOVELY!", "YOU'RE SO CLEVER!", "GOOD JOB, FRIEND!"],   name:"HOLLY",   price:20,  skin:"#e8b48a", hat:"#d8392f", body:"#2f9e5b", hs:"short", hair:"#6b3f20", tip:"left", acc:["holly"] },
+    { id:"pepper", ink:"#2a4596", about:"LOVES SPORTS", say:["GOAL!", "HIGH FIVE!", "LET'S GO!", "YOU'RE A CHAMPION!"],  name:"PEPPER",  price:30,  skin:"#c98f63", hat:"#3d63c9", body:"#3d63c9", hs:"braids", hair:"#2a2420", shoes:"#2a4596", legs:"#3d63c9", acc:["scarf"], scarf:"#d8392f" },
+    { id:"ginger", ink:"#8a4a20", about:"ALWAYS HUNGRY", say:["YUMMY!", "COOKIE TIME!", "DELICIOUS!", "SWEET AS A COOKIE!"],  name:"GINGER",  price:40,  skin:"#f3c9a8", hat:"#8a5530", band:"#f2b632", body:"#b36b33", hs:"curly", hair:"#d9692a", shoes:"#6b3f20", acc:["freckles","cookie"] },
+    { id:"twinkle", ink:"#5a36a0", about:"A MAGIC ELF", say:["MAGIC!", "ABRACADABRA!", "SPARKLE, SPARKLE!", "YOU'RE A STAR!"], name:"TWINKLE", price:50,  skin:"#f6d2ae", hat:"#7b4fc9", body:"#7b4fc9", hs:"pigtails", hair:"#f2d16b", shoes:"#5a36a0", legs:"#7b4fc9", tip:"left", acc:["wand"] },
+    { id:"coco", ink:"#6b3f20", about:"LOVES HOT CHOCOLATE", say:["NICE AND EASY!", "SO COOL!", "WARM HUGS!", "MMM, PERFECT!"],    name:"COCO",    price:60,  skin:"#8d5a3b", hat:"#6b3f20", band:"#fbf7ee", body:"#2f9e5b", hs:"afro", hair:"#2a2420", acc:["mug"] },
+    { id:"buttons", ink:"#2a7a4a", about:"VERY SMART", say:["CORRECT!", "EXCELLENT!", "VERY SMART!", "TOP OF THE CLASS!"], name:"BUTTONS", price:70,  skin:"#e8b48a", hat:"#2f9e5b", body:"#2f9e5b", hs:"ponytail", hair:"#8a5530", acc:["buttons","glasses"] },
+    { id:"snowy", ink:"#2f7fb5", about:"A BIT SHY", say:["BRRR... BRILLIANT!", "SNOW-TASTIC!", "OH! WELL DONE!", "COOL!"],   name:"SNOWY",   price:85,  skin:"#f6d2ae", hat:"#8cc4e8", band:"#ffffff", body:"#5aa6d6", hs:"verylong", hair:"#f4f0e6", shoes:"#3b7fb0", legs:"#5aa6d6", tip:"left", acc:["flake"] },
+    { id:"sparkle", ink:"#c2357a", about:"LOVES PINK", say:["FABULOUS!", "WOW, WOW, WOW!", "SO PRETTY!", "YOU SHINE!"], name:"SPARKLE", price:100, skin:"#c98f63", hat:"#ff7eb6", body:"#ff7eb6", hs:"curly", hair:"#2a2420", shoes:"#e05597", legs:"#ff7eb6", acc:["bow","candycane"] },
+    { id:"tinsel", ink:"#a86400", about:"A PARTY ELF", say:["PARTY TIME!", "WOO-HOO!", "LET'S DANCE!", "SHINY!"],  name:"TINSEL",  price:120, skin:"#f3c9a8", hat:"#f2b632", band:"#d8392f", body:"#e09a1e", hs:"short", hair:"#d9692a", shoes:"#a5241c", acc:["tinsel","present"] },
+    { id:"blitz", ink:"#c4570f", about:"LOVES MUSIC", say:["ROCK ON!", "YEAH!", "AWESOME!", "THAT'S MY SONG!"],   name:"BLITZ",   price:140, skin:"#8d5a3b", hat:"#f07a24", body:"#f07a24", hs:"long", hair:"#2a2420", shoes:"#2a2420", legs:"#f07a24", acc:["headphones"], phones:"#3d63c9" },
+    { id:"grandpa", ink:"#a5241c", about:"THE OLDEST ELF", say:["OH HO HO!", "SPLENDID!", "VERY GOOD!", "WELL DONE, KIDDO!"], name:"GRANDPA", price:160, skin:"#f3c9a8", hat:"#d8392f", body:"#a5241c", hs:"bald", hair:"#e9e9e9", tip:"left", acc:["beard","glasses"] },
+    { id:"aurora", legend:true, ink:"#a8740a", about:"THE LEGENDARY ELF", say:["LEGENDARY!", "YOU'RE PURE GOLD!", "SHINE ON, SUPERSTAR!", "MAGNIFICENT!"], name:"AURORA", price:5000, skin:"#f6d2ae", hat:"url(#lg)", band:"#fffdf2", body:"url(#lg)", hs:"verylong", hair:"#fff1b8", shoes:"#b8860b", legs:"#f2b632", belt:"#7b4fc9", collar:"#fffdf2", acc:["starpom"] }
   ];
 
   let defaultHat = "";
   const listeners = [];
   const K = {
-    COIN, HAT, PETS, elfSVG, LEGEND,
+    COIN, HAT, PETS, elfSVG, LEGEND, HAIR,
     elfURL: p => {
       const look = K.look(p.id);
       return (look && window.WARDROBE) ? window.WARDROBE.url(p, look) : "data:image/svg+xml;charset=utf-8," + encodeURIComponent(elfSVG(p));
