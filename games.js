@@ -1214,8 +1214,14 @@
     '<path d="M8 98H136Q152 98 150 86" stroke="#f2b632" stroke-width="4.5" fill="none" stroke-linecap="round"/><path d="M30 84v14M110 84v14" stroke="#f2b632" stroke-width="3.5"/>' +
     '<ellipse cx="114" cy="46" rx="15" ry="15" fill="#d8392f"/><path d="M104 52h22" stroke="#1d2a4d" stroke-width="4"/>' +
     '<path d="M110 40q12-2 16 8" stroke="#d8392f" stroke-width="7" stroke-linecap="round" fill="none"/><circle cx="127" cy="48" r="3.4" fill="#fbf7ee"/>' +
-    '<circle cx="118" cy="26" r="8" fill="#f6d2ae"/><path d="M109 28q0 14 9 15q10-1 10-15q-4 5-9 4q-6 1-10-4z" fill="#fbf7ee"/><circle cx="121" cy="24" r="1.2" fill="#1d2a4d"/><circle cx="124" cy="27" r="1.8" fill="#f3a2a0"/>' +
-    '<path d="M108 22q4-12 16-9q-12-6-20 4q-6 2-9 10z" fill="#d8392f"/><path d="M107 21q8-5 18-6" stroke="#fbf7ee" stroke-width="4" stroke-linecap="round"/><circle cx="95" cy="27" r="3.6" fill="#fbf7ee"/>' +
+    '<circle cx="109.6" cy="25" r="2.4" fill="#fbf7ee"/><circle cx="126.4" cy="25" r="2.4" fill="#fbf7ee"/>' +
+    '<circle cx="118" cy="26.5" r="7.6" fill="#f6d2ae"/>' +
+    '<path d="M110.6 27Q109.5 41 118 43.5Q126.5 41 125.4 27Q122.5 32.5 118 32Q113.5 32.5 110.6 27z" fill="#fbf7ee"/>' +
+    '<ellipse cx="115.6" cy="30.4" rx="3.1" ry="1.7" fill="#fbf7ee"/><ellipse cx="120.4" cy="30.4" rx="3.1" ry="1.7" fill="#fbf7ee"/>' +
+    '<circle cx="118" cy="28.6" r="1.6" fill="#f3a2a0"/><circle cx="115.3" cy="25.4" r="0.95" fill="#1d2a4d"/><circle cx="120.7" cy="25.4" r="0.95" fill="#1d2a4d"/>' +
+    '<path d="M114 13Q107 12 103.5 18" stroke="#d8392f" stroke-width="4.2" stroke-linecap="round" fill="none"/><circle cx="103" cy="18.6" r="2.9" fill="#fbf7ee"/>' +
+    '<path d="M111 20.5C111 11 117.5 7.5 122.5 9.5C126 11 126 16 125.4 20.5z" fill="#d8392f"/>' +
+    '<rect x="109.6" y="18.4" width="16.8" height="4.6" rx="2.3" fill="#fbf7ee"/>' +
     '<path d="M6 30Q2 86 34 88H130Q150 88 147 66L145 54Q134 51 130 60H42Q30 60 28 42Q27 26 6 30Z" fill="#d8392f"/>' +
     '<path d="M6 30Q2 86 34 88H130Q150 88 147 66L145 54Q134 51 130 60H42Q30 60 28 42Q27 26 6 30Z" fill="none" stroke="#f2b632" stroke-width="3"/>' +
     '<path d="M24 72q40 8 110 0" stroke="#a5241c" stroke-width="2.5" fill="none"/><path d="M60 66l3 6 6 1-4 4 1 6-6-3-6 3 1-6-4-4 6-1z" fill="#f2b632"/></svg>';
