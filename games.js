@@ -1184,8 +1184,8 @@
     const ids = K.owned().slice();
     const b = K.buddy();
     if (b && ids.includes(b)) ids.splice(ids.indexOf(b), 1), ids.unshift(b);
-    const list = ids.map(id=>K.PETS.find(p=>p.id===id)).filter(Boolean).slice(0, 5);
-    return list.length ? list : ["jingle","holly","pepper"].map(id=>K.PETS.find(p=>p.id===id)).filter(Boolean);
+    const list = ids.map(id=>K.PETS.find(p=>p.id===id)).filter(Boolean);
+    return list.length ? list : ["jingle","holly"].map(id=>K.PETS.find(p=>p.id===id)).filter(Boolean);
   }
   function fillAllCards(senders){
     const cards = lsGet(RK.cards, []), have = new Set(cards.map(c=>c.i));
@@ -1267,18 +1267,23 @@
     stage.innerHTML = skySVG() + '<div class="sleigh" id="sleigh"></div>';
     const sl = stage.querySelector("#sleigh");
     const n = elves.length;
+    const rows = n > 6 ? 2 : 1, perRow = Math.ceil(n / rows), w = n > 6 ? 11 : n > 3 ? 13 : 15;
     const seats = elves.map((el, i)=>{
       const s = document.createElement("div");
+      const row = rows === 2 && i >= perRow ? 1 : 0, k = row ? i - perRow : i, m = row ? n - perRow : perRow;
       s.className = "seat";
-      s.style.left = (n === 1 ? 20 : 10 + i * (28 / (n - 1))) + "%";
+      s.style.width = w + "%";
+      s.style.left = (m === 1 ? 16 : 6 + k * ((32 - w) / (m - 1))) + "%";
+      if (rows === 2 && row === 0){ s.style.bottom = "46%"; s.style.left = (parseFloat(s.style.left) + 2) + "%"; }
       sl.appendChild(s);
       return s;
     });
+    seats.slice().reverse().forEach(s=> rows === 2 && s.style.bottom === "46%" && sl.insertBefore(s, sl.firstChild));
     sl.insertAdjacentHTML("beforeend", SLEIGH_SVG);
     const walkers = elves.map((el, i)=>{
       const w = document.createElement("div");
       w.className = "felf bob";
-      w.style.left = (2 + i * 4.6) + "%";
+      w.style.left = (n === 1 ? 6 : 1 + i * (Math.min(4.6 * (n - 1), 22) / (n - 1))) + "%";
       w.style.animationDelay = (-i * .13) + "s";
       w.innerHTML = '<img src="'+elfImg(el)+'" alt="'+el.name+'">';
       stage.appendChild(w);
@@ -1292,8 +1297,9 @@
       return;
     }
     const sr = stage.getBoundingClientRect();
+    const step = Math.min(520, 3400 / n);
     walkers.forEach((w, i)=>{
-      later(700 + i * 520, ()=>{
+      later(700 + i * step, ()=>{
         w.classList.remove("bob");
         const a = w.getBoundingClientRect(), b = seats[i].getBoundingClientRect();
         const dx = b.left - a.left, dy = b.bottom - a.bottom, k = b.width / a.width;
@@ -1307,7 +1313,7 @@
           seats[i].animate([{transform:"translateY(0)"},{transform:"translateY(8%)"},{transform:"translateY(0)"}],{duration:220}); };
       });
     });
-    const go = 700 + n * 520 + 600;
+    const go = 700 + n * step + 600;
     later(go, ()=>{
       sl.classList.add("fly");
       const fly = sl.animate([
