@@ -716,6 +716,7 @@
   const tripOpen = ()=> E.isTest() || streak().earned >= 1;
   function myCards(){
     if (E.isTest()) return P.PLACES.map((_, i)=>({ i, by: buddyId(), seen:true }));
+    if (OVERCARDS) return OVERCARDS;
     return lsGet(RK.cards, []);
   }
   function cardOrder(){
@@ -1100,9 +1101,9 @@
   }
 
   function postcards(){
-    screen("MY POSTCARDS", menu);
+    screen("MY POSTCARDS", E.isOver() ? null : menu);
     const cards = myCards();
-    body.insertAdjacentHTML("beforeend", stripHTML());
+    if (!E.isOver()) body.insertAdjacentHTML("beforeend", stripHTML());
     if (E.isTest()){
       const t = document.createElement("div");
       t.className = "testrow";
@@ -1146,6 +1147,8 @@
       const all = lsGet(RK.cards, []);
       const me = all.find(x=>x.i === card.i);
       if (me && !me.seen){ me.seen = true; lsSet(RK.cards, all); updateCardsBtn(); }
+      const oc = OVERCARDS && OVERCARDS.find(x=>x.i === card.i);
+      if (oc) oc.seen = true;
     }
     const lines = ["Dear friend,", pl.hello, pl.text];
     if (!pl.final && P.LINES[el.id]) lines.push(P.LINES[el.id](pl));
@@ -1176,7 +1179,194 @@
     cardsBtn.innerHTML = ENVELOPE + " POSTCARDS";
     cardsBtn.addEventListener("click", ()=> openOv(postcards));
   }
-  const late = deliver();
-  updateCardsBtn();
-  if (late.length) setTimeout(()=> newCardPopup(late[late.length-1]), 1200);
+
+  function finaleElves(){
+    const ids = K.owned().slice();
+    const b = K.buddy();
+    if (b && ids.includes(b)) ids.splice(ids.indexOf(b), 1), ids.unshift(b);
+    const list = ids.map(id=>K.PETS.find(p=>p.id===id)).filter(Boolean).slice(0, 5);
+    return list.length ? list : ["jingle","holly","pepper"].map(id=>K.PETS.find(p=>p.id===id)).filter(Boolean);
+  }
+  function fillAllCards(senders){
+    const cards = lsGet(RK.cards, []), have = new Set(cards.map(c=>c.i));
+    const order = cardOrder().concat([FINAL]);
+    let k = 0;
+    order.forEach(i=>{ if (!have.has(i)){ cards.push({ i, by: senders[k++ % senders.length].id, seen:false }); } });
+    if (location.hash !== "#end") lsSet(RK.cards, cards);
+    return cards;
+  }
+  var OVERCARDS = null;
+
+  function deerSVG(x, rudolph){
+    const legs = [6,12,27,33].map((dx,n)=>'<rect class="leg'+(n%2?' b':'')+'" x="'+(x+dx)+'" y="66" width="3.4" height="17" rx="1.5" fill="#6b3f20"/>').join("");
+    return '<g>' + legs +
+      '<ellipse cx="'+(x+20)+'" cy="62" rx="20" ry="9" fill="#8a5530"/><path d="M'+(x+1)+' 58q-6-3-5 3" stroke="#8a5530" stroke-width="4" stroke-linecap="round" fill="none"/>' +
+      '<path d="M'+(x+32)+' 60L'+(x+38)+' 44" stroke="#8a5530" stroke-width="9" stroke-linecap="round"/>' +
+      '<path d="M'+(x+38)+' 38q-3-9-9-12M'+(x+33)+' 31l-6 0M'+(x+41)+' 37q2-10 8-13M'+(x+46)+' 30l5-2" stroke="#4a2c14" stroke-width="2.6" stroke-linecap="round" fill="none"/>' +
+      '<ellipse cx="'+(x+42)+'" cy="41" rx="8" ry="5.5" fill="#8a5530"/><circle cx="'+(x+41)+'" cy="39" r="1.3" fill="#1d1208"/>' +
+      '<circle cx="'+(x+50)+'" cy="42" r="'+(rudolph?3.2:2)+'" fill="'+(rudolph?'#ff3b30':'#2a1a10')+'"'+(rudolph?' filter="url(#rglow)"':'')+'/>' +
+      '<path d="M'+(x+30)+' 56h12" stroke="#d8392f" stroke-width="3"/><circle cx="'+(x+36)+'" cy="57" r="2" fill="#f2b632"/></g>';
+  }
+  const SLEIGH_SVG = '<svg viewBox="0 0 260 110" aria-hidden="true"><defs><filter id="rglow" x="-2" y="-2" width="5" height="5"><feGaussianBlur stdDeviation="2.2"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>' +
+    '<path d="M134 64L176 52M134 64L216 52" stroke="#f2b632" stroke-width="1.6"/>' +
+    deerSVG(160, false) + deerSVG(204, true) +
+    '<path d="M118 47L170 42M118 47L214 42" stroke="#6b3f20" stroke-width="1.2"/>' +
+    '<path d="M8 98H136Q152 98 150 86" stroke="#f2b632" stroke-width="4.5" fill="none" stroke-linecap="round"/><path d="M30 84v14M110 84v14" stroke="#f2b632" stroke-width="3.5"/>' +
+    '<ellipse cx="114" cy="46" rx="15" ry="15" fill="#d8392f"/><path d="M104 52h22" stroke="#1d2a4d" stroke-width="4"/>' +
+    '<path d="M110 40q12-2 16 8" stroke="#d8392f" stroke-width="7" stroke-linecap="round" fill="none"/><circle cx="127" cy="48" r="3.4" fill="#fbf7ee"/>' +
+    '<circle cx="118" cy="26" r="8" fill="#f6d2ae"/><path d="M109 28q0 14 9 15q10-1 10-15q-4 5-9 4q-6 1-10-4z" fill="#fbf7ee"/><circle cx="121" cy="24" r="1.2" fill="#1d2a4d"/><circle cx="124" cy="27" r="1.8" fill="#f3a2a0"/>' +
+    '<path d="M108 22q4-12 16-9q-12-6-20 4q-6 2-9 10z" fill="#d8392f"/><path d="M107 21q8-5 18-6" stroke="#fbf7ee" stroke-width="4" stroke-linecap="round"/><circle cx="95" cy="27" r="3.6" fill="#fbf7ee"/>' +
+    '<path d="M6 30Q2 86 34 88H130Q150 88 147 66L145 54Q134 51 130 60H42Q30 60 28 42Q27 26 6 30Z" fill="#d8392f"/>' +
+    '<path d="M6 30Q2 86 34 88H130Q150 88 147 66L145 54Q134 51 130 60H42Q30 60 28 42Q27 26 6 30Z" fill="none" stroke="#f2b632" stroke-width="3"/>' +
+    '<path d="M24 72q40 8 110 0" stroke="#a5241c" stroke-width="2.5" fill="none"/><path d="M60 66l3 6 6 1-4 4 1 6-6-3-6 3 1-6-4-4 6-1z" fill="#f2b632"/></svg>';
+  function skySVG(){
+    let st = "";
+    for (let i=0;i<34;i++) st += '<circle cx="'+((i*97+31)%400)+'" cy="'+((i*53+7)%200)+'" r="'+(0.8+(i%3)*0.6)+'" fill="#fff" opacity="'+(0.5+(i%4)*0.15)+'"/>';
+    const tree = (x,y,k)=>'<path d="M'+x+' '+(y-30*k)+'l'+(11*k)+' '+(18*k)+'h'+(-5*k)+'l'+(9*k)+' '+(14*k)+'h'+(-30*k)+'l'+(9*k)+' '+(-14*k)+'h'+(-5*k)+'z" fill="#1f5a45"/>';
+    return '<svg class="sky" viewBox="0 0 400 340" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><radialGradient id="mglow"><stop offset=".55" stop-color="#fff3c4" stop-opacity=".45"/><stop offset="1" stop-color="#fff3c4" stop-opacity="0"/></radialGradient></defs>' + st +
+      '<circle cx="305" cy="72" r="70" fill="url(#mglow)"/><circle cx="305" cy="72" r="36" fill="#fff3c4"/><circle cx="294" cy="64" r="6" fill="#f0e2a8"/><circle cx="318" cy="84" r="4" fill="#f0e2a8"/>' +
+      '<path d="M0 262Q120 226 230 252T400 238V340H0z" fill="#c9d8ea"/>' + tree(350,252,1.1) + tree(380,246,.8) + tree(28,262,.9) +
+      '<path d="M0 288Q140 262 260 284T400 276V340H0z" fill="#eef4fb"/>' +
+      '<g transform="translate(300 236)"><rect x="-2" y="0" width="4" height="40" fill="#fbf7ee"/><path d="M-2 4h4v4h-4zM-2 14h4v4h-4zM-2 24h4v4h-4z" fill="#d8392f"/><rect x="2" y="6" width="44" height="12" rx="2" fill="#8a5530"/><text x="24" y="15" font-size="7" font-weight="800" text-anchor="middle" fill="#fbf7ee" font-family="Nunito,sans-serif">NORTH POLE</text></g></svg>';
+  }
+
+  function finale(){
+    const sec = document.getElementById("finale");
+    if (!sec) return;
+    const elves = finaleElves();
+    OVERCARDS = fillAllCards(elves);
+    document.getElementById("gClose").innerHTML = "✕ CLOSE";
+    sec.innerHTML =
+      '<div class="fstage" id="fstage"></div>' +
+      '<div class="ftext"><h2 class="fade">THE ELVES ARE BACK AT THE <em>NORTH POLE</em></h2>' +
+      '<p class="ret fade">THE ELVES WILL RETURN<b>DECEMBER 2027</b></p>' +
+      '<p class="kb fade">KEEP BEING GOOD! ⭐</p></div>' +
+      '<div class="fbtns fade"><button class="gbtn" id="fCards">'+ENVELOPE+' MY POSTCARDS</button><button class="gbtn alt" id="fAlbum">📸 THE ELVES\' PRANKS</button><button class="gbtn gold" id="fThanks">⭐ THANK YOU!</button></div>' +
+      '<button class="freplay fade" id="fReplay">↻ WATCH AGAIN</button>';
+    const badge = ()=>{
+      const n = OVERCARDS.filter(c=>!c.seen).length;
+      const b = document.getElementById("fCards");
+      const old = b.querySelector(".n"); if (old) old.remove();
+      if (n) b.insertAdjacentHTML("beforeend", '<span class="n">'+n+'</span>');
+    };
+    badge();
+    document.getElementById("fCards").onclick = ()=> openOv(postcards);
+    document.getElementById("gClose").addEventListener("click", badge);
+    document.getElementById("fAlbum").onclick = ()=>{ document.body.classList.add("album"); scrollTo(0,0); };
+    document.getElementById("fReplay").onclick = ()=> play(elves);
+    document.getElementById("fThanks").onclick = thanks;
+    play(elves);
+  }
+
+  let showToken = 0;
+  function play(elves){
+    const my = ++showToken;
+    const stage = document.getElementById("fstage");
+    const fades = [...document.querySelectorAll("#finale .fade")];
+    fades.forEach(f=>f.classList.remove("in"));
+    stage.innerHTML = skySVG() + '<div class="sleigh" id="sleigh"></div>';
+    const sl = stage.querySelector("#sleigh");
+    const n = elves.length;
+    const seats = elves.map((el, i)=>{
+      const s = document.createElement("div");
+      s.className = "seat";
+      s.style.left = (n === 1 ? 20 : 10 + i * (28 / (n - 1))) + "%";
+      sl.appendChild(s);
+      return s;
+    });
+    sl.insertAdjacentHTML("beforeend", SLEIGH_SVG);
+    const walkers = elves.map((el, i)=>{
+      const w = document.createElement("div");
+      w.className = "felf bob";
+      w.style.left = (2 + i * 4.6) + "%";
+      w.style.animationDelay = (-i * .13) + "s";
+      w.innerHTML = '<img src="'+elfImg(el)+'" alt="'+el.name+'">';
+      stage.appendChild(w);
+      return w;
+    });
+    const later = (ms, fn)=> setTimeout(()=>{ if (my === showToken) fn(); }, ms);
+    const reveal = (start)=> fades.forEach((f, i)=> later(start + i * 800, ()=> f.classList.add("in")));
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches){
+      walkers.forEach((w, i)=>{ seats[i].appendChild(w.querySelector("img")); w.remove(); });
+      reveal(0);
+      return;
+    }
+    const sr = stage.getBoundingClientRect();
+    walkers.forEach((w, i)=>{
+      later(700 + i * 520, ()=>{
+        w.classList.remove("bob");
+        const a = w.getBoundingClientRect(), b = seats[i].getBoundingClientRect();
+        const dx = b.left - a.left, dy = b.bottom - a.bottom, k = b.width / a.width;
+        const anim = w.animate([
+          { transform:"translate(0,0)" },
+          { transform:"translate("+dx*0.5+"px,"+(Math.min(dy, 0) - sr.height*0.22)+"px) scale("+((1+k)/2)+") rotate(-12deg)", offset:.5 },
+          { transform:"translate("+dx+"px,"+dy+"px) scale("+k+")" }
+        ], { duration:620, easing:"ease-in-out", fill:"forwards" });
+        w.style.transformOrigin = "0 100%";
+        anim.onfinish = ()=>{ if (my !== showToken) return; seats[i].appendChild(w.querySelector("img")); w.remove();
+          seats[i].animate([{transform:"translateY(0)"},{transform:"translateY(8%)"},{transform:"translateY(0)"}],{duration:220}); };
+      });
+    });
+    const go = 700 + n * 520 + 600;
+    later(go, ()=>{
+      sl.classList.add("fly");
+      const fly = sl.animate([
+        { transform:"translate(0,0) rotate(0)" },
+        { transform:"translate(-3%,2%) rotate(2deg)", offset:.08 },
+        { transform:"translate(4%,-30%) rotate(-10deg)", offset:.3 },
+        { transform:"translate(12%,-150%) rotate(-12deg) scale(.72)", offset:.65 },
+        { transform:"translate(60%,-330%) rotate(-6deg) scale(.35)" }
+      ], { duration:3600, easing:"ease-in", fill:"forwards" });
+      const trail = setInterval(()=>{
+        if (my !== showToken || fly.playState === "finished"){ clearInterval(trail); return; }
+        const r = sl.getBoundingClientRect(), s2 = stage.getBoundingClientRect();
+        const sp = document.createElement("i");
+        sp.className = "spark";
+        sp.style.left = (r.left - s2.left + r.width * .06 + Math.random()*6) + "px";
+        sp.style.top = (r.top - s2.top + r.height * .86 + Math.random()*6) + "px";
+        stage.appendChild(sp);
+        setTimeout(()=> sp.remove(), 1000);
+      }, 70);
+    });
+    reveal(go + 1800);
+  }
+  function thanks(){
+    let st = "";
+    for (let i=0;i<60;i++) st += '<circle cx="'+((i*97+31)%400)+'" cy="'+((i*61+13)%700)+'" r="'+(0.7+(i%3)*0.6)+'" fill="#fff" opacity="'+(0.35+(i%4)*0.15)+'"/>';
+    const d = document.createElement("div");
+    d.className = "thanks";
+    d.setAttribute("role","dialog"); d.setAttribute("aria-modal","true"); d.setAttribute("aria-label","Thank you");
+    d.innerHTML =
+      '<svg class="tsky" viewBox="0 0 400 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>' +
+      '<linearGradient id="au1" x1="0" x2="1"><stop offset="0" stop-color="#5ff0a8" stop-opacity="0"/><stop offset=".5" stop-color="#5ff0a8" stop-opacity=".55"/><stop offset="1" stop-color="#7ab8ff" stop-opacity="0"/></linearGradient>' +
+      '<linearGradient id="au2" x1="0" x2="1"><stop offset="0" stop-color="#b48cff" stop-opacity="0"/><stop offset=".5" stop-color="#b48cff" stop-opacity=".4"/><stop offset="1" stop-color="#5ff0a8" stop-opacity="0"/></linearGradient>' +
+      '<filter id="aub"><feGaussianBlur stdDeviation="9"/></filter></defs>' + st +
+      '<g filter="url(#aub)"><path class="au a1" d="M-40 150Q80 60 200 140T440 110" stroke="url(#au1)" stroke-width="46" fill="none"/>' +
+      '<path class="au a2" d="M-40 230Q110 160 220 220T440 190" stroke="url(#au2)" stroke-width="34" fill="none"/></g>' +
+      '<path d="M0 610Q120 575 230 600T400 588V700H0z" fill="#c9d8ea"/><path d="M0 640Q150 615 270 636T400 630V700H0z" fill="#eef4fb"/></svg>' +
+      '<button class="tclose" aria-label="Close">×</button>' +
+      '<div class="tin">' +
+        '<h2 class="tf">Thank you!</h2>' +
+        '<div class="tf tblock"><span class="tlab">THE IDEA</span><p class="tnames">Martina · Lucía · Claudia<br>Pau · Daniel</p><p class="tsm">from the Wednesday Advanced group, who gave us the idea of a digital advent calendar</p></div>' +
+        '<div class="tf tblock"><span class="tlab">THE ELF SITTERS</span><p class="tnames">Teacher Ana · Teacher Carla<br>Teacher Carmen</p><p class="tsm">for looking after the elves at Christmas</p></div>' +
+        '<div class="tf tblock"><span class="tlab">AND YOU</span><p class="tsm big">for opening the doors with us every day</p></div>' +
+        '<p class="tf tsign">El Palau School · Christmas 2026</p>' +
+      '</div>';
+    document.body.appendChild(d);
+    document.body.style.overflow = "hidden";
+    const shut = ()=>{ d.remove(); document.body.style.overflow = ""; document.removeEventListener("keydown", esc); };
+    const esc = e=>{ if (e.key === "Escape") shut(); };
+    document.addEventListener("keydown", esc);
+    d.querySelector(".tclose").onclick = shut;
+    d.querySelector(".tclose").focus();
+    const quick = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    d.querySelectorAll(".tf").forEach((el, i)=> setTimeout(()=> el.classList.add("in"), quick ? 0 : 300 + i * 700));
+  }
+
+  if (E.isOver()) finale();
+  else {
+    const late = deliver();
+    updateCardsBtn();
+    if (late.length) setTimeout(()=> newCardPopup(late[late.length-1]), 1200);
+  }
 })();

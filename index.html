@@ -445,11 +445,64 @@
   .sharebtns .gbtn[hidden]{display:none}
   .gbtn.wa{background:#25a35a;box-shadow:0 4px 0 #1b7a43}
   .sharecard .sharemsg{margin-top:10px}
+  #finale,.albumbar{display:none}
+  body.over .topbar,body.over .getapp,body.over header .kicker{display:none!important}
+  body.over:not(.album) header,body.over:not(.album) .band,body.over:not(.album) .grid{display:none}
+  body.over:not(.album) #finale{display:block}
+  body.over.album .albumbar{display:flex;justify-content:flex-start;margin-bottom:6px}
+  #finale{text-align:center}
+  .fstage{position:relative;width:100%;max-width:460px;aspect-ratio:400/340;margin:4px auto 0;border-radius:24px;overflow:hidden;
+    background:linear-gradient(180deg,#0b1027 0%,#1d2a5a 65%,#33478a 100%);box-shadow:0 6px 0 #0b1027}
+  .fstage .sky{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .felf{position:absolute;width:10.8%;bottom:7%}
+  .felf img,.seat img{width:100%;display:block}
+  .felf.bob{animation:fbob .5s ease-in-out infinite alternate}
+  @keyframes fbob{to{transform:translateY(-6%)}}
+  .sleigh{position:absolute;left:26%;bottom:11%;width:72%;aspect-ratio:260/110}
+  .sleigh .seat{position:absolute;width:15%;aspect-ratio:100/112;bottom:36.4%}
+  .sleigh svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+  .sleigh .leg{transform-box:fill-box;transform-origin:50% 0}
+  .sleigh.fly .leg{animation:gallop .22s ease-in-out infinite alternate}
+  .sleigh.fly .leg.b{animation-delay:-.11s}
+  @keyframes gallop{from{transform:rotate(-28deg)}to{transform:rotate(28deg)}}
+  .spark{position:absolute;width:7px;height:7px;margin:-3px;border-radius:50%;background:#fff3c4;box-shadow:0 0 8px #f2b632;pointer-events:none;
+    animation:spark 1s ease-out forwards}
+  @keyframes spark{to{opacity:0;transform:translateY(14px) scale(.3)}}
+  .ftext h2{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:clamp(25px,7.4vw,40px);line-height:1;margin:20px auto 10px;max-width:440px}
+  .ftext h2 em{font-style:normal;color:var(--elf)}
+  .ftext .ret{font-weight:800;font-size:13px;letter-spacing:.22em;color:#4b5b85;margin:0}
+  .ftext .ret b{display:block;font-family:"Bricolage Grotesque",sans-serif;font-size:clamp(30px,10vw,52px);letter-spacing:0;color:var(--red);line-height:1;margin-top:4px}
+  .ftext .kb{display:inline-block;font-weight:800;font-size:15px;letter-spacing:.12em;background:var(--gold);color:var(--ink);padding:6px 14px;border-radius:6px;transform:rotate(-2deg);margin:14px 0 0}
+  .fbtns{display:grid;gap:10px;max-width:320px;margin:22px auto 0}
+  .fbtns .gbtn{position:relative;margin:0;font-size:16px}
+  .fbtns .gbtn .ci{width:22px;height:22px}
+  .fbtns .n{position:absolute;top:-8px;right:-8px;min-width:24px;height:24px;padding:0 6px;border-radius:12px;background:var(--red);color:#fff;font-size:13px;line-height:24px;box-shadow:0 2px 0 var(--red2)}
+  .freplay{margin:14px auto 0;background:none;border:0;font:inherit;font-weight:800;font-size:13px;letter-spacing:.08em;color:#4b5b85;cursor:pointer;padding:8px}
+  #finale .fade{opacity:0;transform:translateY(10px);transition:opacity .8s ease,transform .8s ease}
+  #finale .fade.in{opacity:1;transform:none}
+  .gbtn.gold{background:var(--gold);color:var(--ink);box-shadow:0 4px 0 #c48d12}
+  .thanks{position:fixed;inset:0;z-index:60;overflow-y:auto;background:linear-gradient(180deg,#0b1027 0%,#16204a 55%,#2b3d75 100%);color:#fbf7ee;text-align:center}
+  .thanks .tsky{position:fixed;inset:0;width:100%;height:100%}
+  .thanks .au{animation:aur 7s ease-in-out infinite alternate}
+  .thanks .a2{animation-duration:9s}
+  @keyframes aur{to{transform:translate(-30px,18px)}}
+  .tclose{position:fixed;top:12px;right:12px;z-index:2;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:28px;line-height:1;cursor:pointer}
+  .tin{position:relative;max-width:420px;margin:0 auto;padding:64px 22px 150px;min-height:100%;display:flex;flex-direction:column;justify-content:center;gap:26px}
+  .thanks h2{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:clamp(40px,13vw,64px);margin:0;color:var(--gold);text-shadow:0 0 24px rgba(242,182,50,.35)}
+  .tlab{display:inline-block;font-weight:800;font-size:12px;letter-spacing:.24em;color:#5ff0a8}
+  .tnames{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:clamp(20px,5.8vw,26px);line-height:1.25;margin:6px 0 4px}
+  .tsm{font-size:15px;line-height:1.4;margin:0;color:#c9d4f0}
+  .tsm.big{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:clamp(20px,5.8vw,26px);color:#fbf7ee;margin-top:6px}
+  .tsign{font-weight:800;font-size:12px;letter-spacing:.16em;color:#9fb0d8;margin:6px 0 0}
+  .thanks .tf{opacity:0;transform:translateY(14px);transition:opacity .9s ease,transform .9s ease}
+  .thanks .tf.in{opacity:1;transform:none}
 </style>
 </head>
 <body>
 <canvas id="snow"></canvas>
 <main>
+  <div class="albumbar"><button class="pill" id="albumBack">‹ BACK</button></div>
+  <section id="finale" aria-live="polite"></section>
   <button class="pill app getapp" id="appBtn" hidden>📲 GET THE APP</button>
   <div class="topbar">
     <button class="pill coin" id="coinPill" aria-label="My coins and elves"><span id="coinIcon"></span> <span id="coinNum">0</span></button>
@@ -461,7 +514,7 @@
     <img class="hat" id="hatImg" alt="">
     <div class="kicker">Advent calendar · 1–25 December</div>
     <h1><span class="small">El Palau School</span><span class="elves">Elves</span></h1>
-    <p class="sub">Open a door every day and scratch to see what the elves did!</p>
+    <p class="sub" id="sub">Open a door every day and scratch to see what the elves did!</p>
     <div class="status" id="status"></div>
   </header>
   <div class="band"></div>
@@ -608,6 +661,14 @@
     if (t.y > YEAR) return 25;
     return Math.min(t.d, 25);
   }
+  function isOver(){
+    if (location.hash === "#end") return true;
+    if (TEST) return false;
+    const t = today();
+    return t.y > YEAR || (t.y === YEAR && t.m === 12 && t.d >= 26);
+  }
+  const OVER = isOver();
+  if (OVER) document.body.classList.add("over");
   function isToday(d){ const t=today(); return !TEST && t.y===YEAR && t.m===12 && t.d===d; }
   const ord = n => n + ((n%100>=11&&n%100<=13)?"th":({1:"st",2:"nd",3:"rd"}[n%10]||"th"));
   const pad = n => String(n).padStart(2,"0");
@@ -646,7 +707,11 @@
     const up = unlockedUpTo();
     const opened = getOpened();
     const t = today();
-    if (TEST) status.textContent = "Test mode: every door is unlocked";
+    if (OVER){
+      status.textContent = "📸 All 25 pranks of Christmas 2026";
+      document.getElementById("sub").textContent = "The elves are back at the North Pole. Tap a door to see what they did!";
+    }
+    else if (TEST) status.textContent = "Test mode: every door is unlocked";
     else if (up === 0){
       const n = Math.round((Date.UTC(YEAR,11,1) - Date.UTC(t.y,t.m-1,t.d))/864e5);
       status.textContent = n === 1 ? "The first door opens tomorrow!" : "The elves arrive in " + n + " days";
@@ -671,7 +736,7 @@
       } else {
         if (isToday(d)) b.classList.add("today");
         b.setAttribute("aria-label","December "+ord(d)+": "+WORDS[d]);
-        if (opened.includes(d)){
+        if (OVER || opened.includes(d)){
           loadPhotos(d).then(list=>{
             if (!list.length) return;
             b.classList.add("opened");
@@ -760,7 +825,7 @@
         }
         go(0);
       }
-      const already = total && getOpened().includes(d);
+      const already = total && (OVER || getOpened().includes(d));
       if (already){
         box.classList.add("revealed");
         mTitle.hidden = true;
@@ -911,7 +976,8 @@
     })();
   })();
 
-  addEventListener("hashchange", ()=>{ TEST = location.hash === "#test"; render(); });
+  addEventListener("hashchange", ()=>{ if (isOver() !== OVER) return location.reload(); TEST = location.hash === "#test"; render(); });
+  document.getElementById("albumBack").addEventListener("click", ()=>{ document.body.classList.remove("album"); scrollTo(0,0); });
   render();
 
   const appBtn = document.getElementById("appBtn");
@@ -987,7 +1053,7 @@
       .catch(()=>{});
   })();
 
-  window.ELVES = { ICONS, WORDS, svg, confetti, today, unlockedUpTo, isTest: ()=> TEST };
+  window.ELVES = { ICONS, WORDS, svg, confetti, today, unlockedUpTo, isTest: ()=> TEST, isOver: ()=> OVER };
 })();
 </script>
 <script src="readings.js"></script>
