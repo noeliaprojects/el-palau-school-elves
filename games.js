@@ -1360,7 +1360,7 @@
       '<div class="tin">' +
         '<h2 class="tf">Thank you!</h2>' +
         '<div class="tf tblock"><span class="tlab">THE IDEA</span><p class="tnames">Martina · Lucía · Claudia<br>Pau · Daniel</p><p class="tsm">from the Wednesday Advanced group, who gave us the idea of a digital advent calendar</p></div>' +
-        '<div class="tf tblock"><span class="tlab">THE ELF SITTERS</span><p class="tnames">Teacher Ana · Teacher Carla<br>Teacher Carmen · Anaïs</p><p class="tsm">for looking after the elves at Christmas</p></div>' +
+        '<div class="tf tblock"><span class="tlab">THE ELF SITTERS</span><p class="tnames">Teacher Anna · Teacher Carla<br>Teacher Carmen · Anaïs</p><p class="tsm">for looking after the elves at Christmas</p></div>' +
         '<div class="tf tblock"><span class="tlab">AND YOU</span><p class="tsm big">for opening the doors with us every day</p></div>' +
         '<p class="tf tsign">El Palau School · Christmas 2026</p>' +
       '</div>';
